@@ -8,6 +8,15 @@ the updater take the version from `VERSION`; a release is a git tag
 `starter-files-…` tag it names along with the release. Then `python3 tools/make_public.py` makes the public release: the same version without any of Cam's data (the starter), as one commit in its own repository (tools/public.json names it).
 NeuroTrain's starter library (since 1.0.193 the programs too, never athletes) is made the same way: `node ~/Work/NeuroTrain/tools/make_library.js`, then commit `library/starter.json` in NeuroTrain before `tools/push_apps.sh`.
 
+## 1.0.195 — NeuroCafe: back in seconds after time away, a sushi bar that chops, zooming without the flash (7 December 2026)
+
+Cam (7 Dec 2026): "The sushi counter needs to have a cutting board sound currently it sizzles as if it is on the stove. Also when zooming in and out the screen flashes", then "fix catch-up freeze first please then push and release so it can be picked up on the other systems".
+
+- **NeuroCafe opens straight away after time away.** It used to replay every customer you missed and freeze while it did: a day away took about 7 seconds, a week about a minute and a half. Now a day takes under half a second and a week about 3½ seconds on the PC, and the café you come back to is exactly the same as before, coin for coin.
+- **The sushi bar sounds like a knife on a cutting board**, not the stove's sizzle.
+- **Zooming no longer flashes.** After a big zoom the ground was redrawn in a way that could show a half-drawn frame; now the fresh ground is drawn under the old one before it's swapped.
+- In the NeuroCafe vault, *Plans (7 December)*: the **Christmas and Yule build guide** and **Known fixes and the road to production quality** (PDFs), and three new Christmas questions in **Q22**.
+
 ## 1.0.194 — NeuroTrain 0.8.0: flexible programs (24 November 2026)
 
 Cam (24 Nov 2026): "an option called flexible which doesnt add a date to the sessions. This will allow a member to complete them on anyday."

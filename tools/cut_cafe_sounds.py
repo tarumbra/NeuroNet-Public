@@ -22,6 +22,7 @@ CUTS = {
     "blend": ("~/Music/Neurocafe Milkshake", 0.00, 2.60, 0.90),
     # (21 Nov 2026) the barista counter: brew.ogg is MADE by tools/make_cafe_brew.py until there's a recording here
     "brew": ("~/Music/Neurocafe Coffee", 0.00, 2.60, 0.90),
+    "chop": ("~/Music/Neurocafe Chopping", 0.00, 2.20, 0.40),
 }
 SONGS = {"jazz": "Music/cafe Jazz"}                         # the café radio's second song (Cam: "another option to the lofi")
 

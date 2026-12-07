@@ -163,8 +163,8 @@
   // (tools/cut_cafe_sounds.py blend), once as the shake is started, never running on behind
   // (21 Nov, Cam: "fix the barista counter with coffee sounds because at the moment it has the cooking sounds") the
   // espresso machine, brew.ogg (tools/make_cafe_brew.py: pump, the coffee running, a breath of steam), once per coffee
-  const SFX = { brew: .3, blend: .3, plate: .38, clean: .25, sizzle: .32, click: .035, place: .3, pick: .3, no: .4, page: .4, bell: .45, coin: .5, heal: .5, tear: .55, keeper: .6, rare: .7, unlock: .8, victory: .8 };
-  const RANK = [ "click", "pick", "sizzle", "blend", "brew", "clean", "plate", "place", "page", "no", "coin", "bell", "heal", "tear", "keeper", "rare", "unlock", "victory"];
+  const SFX = { chop: .3, brew: .3, blend: .3, plate: .38, clean: .25, sizzle: .32, click: .035, place: .3, pick: .3, no: .4, page: .4, bell: .45, coin: .5, heal: .5, tear: .55, keeper: .6, rare: .7, unlock: .8, victory: .8 };
+  const RANK = [ "click", "pick", "sizzle", "chop", "blend", "brew", "clean", "plate", "place", "page", "no", "coin", "bell", "heal", "tear", "keeper", "rare", "unlock", "victory"];
   // what a move sounds like when it works (the events it brings -- coins, a level -- can outrank it)
   const ACT_SFX = {
     halfWall: "place", halfWallRemove: "place", place: "place", move: "place", decorPlace: "place", decorMove: "place", hang: "place", moveHang: "place", ceilPut: "place", ceilMove: "place",
@@ -175,7 +175,7 @@
     usePotion: "heal", expand: "unlock", patio: "unlock", aunty: "tear", hauntOpen: "keeper",
   };
   // a counter that isn't a stove has its own sound when it makes something (in place of the sizzle)
-  const COOK_SFX = { shakebar: "blend", coffeebar: "brew" };
+  const COOK_SFX = { shakebar: "blend", coffeebar: "brew", sushibar: "chop" };   // (7 Dec) knife on a board
   const EV_SFX = { level: "victory", expand: "unlock", patio: "unlock", mastery: "rare", lucky: "rare", cart: "rare", coins: "coin", tip: "coin", delivered: "coin" };
   const sfxEl = {};
   let sfxLast = 0, sfxNext = null;
@@ -1344,13 +1344,25 @@
         const far = !groundSc || sc / groundSc > 1.6 || groundSc / sc > 1.6;     // (the ground: only after a big change)
         rasterSc = sc; if (far) groundSc = sc;
         if (!far) return;                                 // (only the ground is a layer now: 2026-10-25, the zoom flashes)
-        const cls = ["nc-rerast-g"];
-        document.body.classList.add(...cls);
-        requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove(...cls)));
+        freshGround();
       }, 350);
     }
   }
-  let rasterSc = 0, groundSc = 0, rerast = 0;
+  let rasterSc = 0, groundSc = 0, rerast = 0, groundSwap = 0;
+  // (7 Dec, Cam: "when zooming in and out the screen flashes") the ground was made sharp again by dropping its layer for
+  // two frames (body.nc-rerast-g), the same trick that flashed the whole world in October: on the integrated GPU the
+  // game runs on, frames came through with the ground half drawn. Now a copy is laid under it as a new layer, drawn at
+  // the new size while the old one still covers it, and the old one goes half a second later. Never a frame without ground.
+  function freshGround() {
+    const old = $("nc-ground");
+    if (!old) return;
+    clearTimeout(groundSwap);
+    old.parentNode.querySelectorAll(".nc-groundbox.nc-old").forEach((e) => e.remove());
+    const neu = old.cloneNode(true);
+    old.removeAttribute("id"); old.classList.add("nc-old");
+    old.parentNode.insertBefore(neu, old);              // the same spot and stacking: the old one, after it, stays on top
+    groundSwap = setTimeout(() => old.remove(), 500);
+  }
   window.addEventListener("resize", () => { if (state && state.made) fit(); });
   // ---- just looking, and photos (2026-10-25, Cam: "a transparent eye icon in the top right ... hides all the UI details
   // like dish count, underservery icon, money bubbles, candy bubbles etc." and "a little transparent camera ... takes a

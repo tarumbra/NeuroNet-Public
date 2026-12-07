@@ -831,6 +831,13 @@ var CafeCore = (function () {
   function places(it) { return (THINGS[it.kind] && THINGS[it.kind].places) || 1; }
   // a stool has no front: any table beside it will do (whoever sits turns to face it)
   function seatFor(s, ch) {
+    if (RUN_MEMO && ch.uid != null) {                // (catching up: the café's layout can't change, so asked once)
+      if (!(ch.uid in RUN_MEMO.seat)) RUN_MEMO.seat[ch.uid] = seatFor1(s, ch);
+      return RUN_MEMO.seat[ch.uid];
+    }
+    return seatFor1(s, ch);
+  }
+  function seatFor1(s, ch) {
     if (!roundSeat(ch)) return seatTable(s, ch);
     for (var d = 0; d < 4; d++) { var t = seatTable(s, { kind: ch.kind, x: ch.x, y: ch.y, dir: d }); if (t) return t; }
     return null;
@@ -844,7 +851,10 @@ var CafeCore = (function () {
   }
   /** A table on the patio, by day (7 in the morning to 7 at night): a coin more in tips (V24 q6). */
   function patioDay(s, tb, t) { var h = new Date(t).getHours(); return inPatio(s, tb.x, tb.y) && h >= 7 && h < 19; }
-  function seats(s) { return s.items.filter(function (o) { return isSeat(o) && seatFor(s, o); }); }
+  function seats(s) {
+    if (RUN_MEMO) return RUN_MEMO.seats || (RUN_MEMO.seats = s.items.filter(function (o) { return isSeat(o) && seatFor(s, o); }));
+    return s.items.filter(function (o) { return isSeat(o) && seatFor(s, o); });
+  }
   /** Which way someone sitting on it faces (on a stool: towards its table). */
   function seatDir(s, ch) {
     if (!roundSeat(ch)) return (ch.dir | 0) % 4;
@@ -905,6 +915,9 @@ var CafeCore = (function () {
   // (a bench 2, a picnic table 4, up to 12), 2 more a place with a popcorn cart or machine within 5 tiles. A reel lasts 3.
   var CINEMA = { shows: [19, 21, 23], near: 4, most: 12, per: 4, corn: 2, cornNear: 5, reel: 3 };
   var CASHIER_EVERY = 10 * MIN;                                   // q7: the Head cashier's round
+  // (7 Dec 2026, Cam: the catch-up freeze -- a day away took 7 s, a week about 40 s) while advance() replays time away
+  // nothing can move a table, a seat or a house, so what only the layout decides is worked out once per catch-up
+  var RUN_MEMO = null;
   var RUN_BASE = null;                                            // (advance(): when its stretch of time began)
   function isVend(it) { return !!(it && THINGS[it.kind] && THINGS[it.kind].vend); }
   function isStall(o) { return !!(o && (CARTS[o.id] || o.id === "cinema")); }
@@ -984,7 +997,11 @@ var CafeCore = (function () {
   }
   function machines(s, k) { return s.items.filter(function (o) { return THINGS[o.kind] && THINGS[o.kind].machine && (!k || o.kind === k); }); }
   /** Places people come in to use: vending machines, arcades and pinball machines. */
-  function visitable(s, t) { return s.items.filter(function (o) { return (isVend(o) || (MACHINES[o.kind] && MACHINES[o.kind].play)) && !dryAt(s, o, t); }); }
+  function visitable(s, t) {
+    var vm = RUN_MEMO ? RUN_MEMO.vm || (RUN_MEMO.vm = s.items.filter(canVisit)) : s.items.filter(canVisit);
+    return vm.filter(function (o) { return !dryAt(s, o, t); });
+  }
+  function canVisit(o) { return isVend(o) || !!(MACHINES[o.kind] && MACHINES[o.kind].play); }
   /** What waits in a vending machine: what it sold, and what it filled by the clock while open (stallsRun). */
   function vendTakings(it) { return Math.min(VEND.max, it.sold || 0); }
 
@@ -1306,7 +1323,7 @@ var CafeCore = (function () {
   /** A walk across the grass from a to b round what's in the way: points in tiles, or null when there's no way. */
   function walkKey(s) { return s.size + "," + cafeW(s) + "|" + (s.decor || []).filter(function (o) { return blocksWalk(o.id) || o.id === "bridge"; }).map(function (o) { return o.id + o.x + "," + o.y + "," + (o.dir | 0) + "," + (o.scale | 0); }).join(";")
     + "|" + waterDabs(s).map(function (d) { return d[1] + "," + d[2] + "," + d[3]; }).join(";") + "|" + hwFences(s).map(function (o) { return o.x + "," + o.y + "," + o.dir; }).join(";"); }
-  function walkNow(s) { var key = walkKey(s); if (walkCache.key !== key) walkCache = { key: key, paths: {}, grid: walkGrid(s) }; return walkCache; }
+  function walkNow(s) { var key = RUN_MEMO ? RUN_MEMO.walk || (RUN_MEMO.walk = walkKey(s)) : walkKey(s); if (walkCache.key !== key) walkCache = { key: key, paths: {}, grid: walkGrid(s) }; return walkCache; }
   /** 2026-10-25 (Cam: "the people will need collision with the houses so they dont walk through them"): a walk along the
       street's fixed lines, each straight leg kept where nothing's in the way and taken round what is (a house set on the
       pavement with free placement, a fence across it). A leg with no way round is left as it was. */
@@ -1369,6 +1386,14 @@ var CafeCore = (function () {
   }
 
   function streetRoute(s, end) {
+    if (RUN_MEMO) {                                   // (catching up: two ends of the street, each walked out once; a copy each time, as callers reverse it)
+      var R = RUN_MEMO.street || (RUN_MEMO.street = {}), k = end ? 1 : 0;
+      if (!R[k]) R[k] = streetRoute1(s, end);
+      return R[k].map(function (c) { return { x: c.x, y: c.y }; });
+    }
+    return streetRoute1(s, end);
+  }
+  function streetRoute1(s, end) {
     var w = STREET.walk, d = { x: w, y: s.door + 0.5 };
     return streetPath(s, end ? [{ x: STREET.far, y: w }, { x: w, y: w }, d] : [{ x: w, y: STREET.far }, d]);
   }
@@ -2028,6 +2053,14 @@ var CafeCore = (function () {
   }
   /** The shortest walk between two tiles over free floor (both ends may be anything), or null. */
   function path(s, from, to, items) {
+    if (RUN_MEMO && (!items || items === s.items)) {   // (catching up: the floor plan can't change, so each walk is found once)
+      var pk = from.x + "," + from.y + ">" + to.x + "," + to.y, P = RUN_MEMO.path || (RUN_MEMO.path = {});
+      if (!(pk in P)) P[pk] = path1(s, from, to, items);
+      return P[pk] && P[pk].map(function (c) { return { x: c.x, y: c.y }; });
+    }
+    return path1(s, from, to, items);
+  }
+  function path1(s, from, to, items) {
     items = items || s.items;
     var busy = {};
     items.forEach(function (it) { cells(it).forEach(function (c) { busy[c.x + "," + c.y] = true; }); });
@@ -2103,6 +2136,10 @@ var CafeCore = (function () {
   // ---- customers (by the clock) -----------------------------------------------------------------
   /** Every plate on every counter: {it, p (its index), pl (the plate)}. */
   function allPlates(s) {
+    if (RUN_MEMO) return RUN_MEMO.plates || (RUN_MEMO.plates = allPlates1(s));   // (catching up: the same plates, their food read fresh)
+    return allPlates1(s);
+  }
+  function allPlates1(s) {
     var out = [];
     s.items.forEach(function (it) { if (serves(it)) plates(it).forEach(function (pl, p) { out.push({ it: it, p: p, pl: pl }); }); });
     return out;
@@ -2144,11 +2181,8 @@ var CafeCore = (function () {
   }
   /** What draws customers, part by part (customers a minute). Only what's out on the counters counts -- not what waits
       in a counter's fridge. */
-  function popularity(s, t) {
-    var full = allPlates(s).filter(function (o) { return o.pl.dish && o.pl.n > 0; }), k = {};
-    full.forEach(function (o) { k[o.pl.dish] = 1; });
-    var kinds = Object.keys(k), fullN = full.length, kindsN = kinds.length;
-    var stars = kindsN ? kinds.reduce(function (n, id) { return n + starsOf(s, id); }, 0) / kindsN : 0;
+  /** What popularity takes from the café's layout alone: seats, decor, machines, floors and styles, the lights left on. */
+  function layoutDraw(s) {
     var sts = seats(s), seatN = sts.reduce(function (n, ch) { return n + places(ch); }, 0);
     var comfortN = sts.reduce(function (n, ch) { return n + places(ch) * (COMFORT[ch.kind] || 2); }, 0);
     var decoN = s.items.filter(function (o) { return THINGS[o.kind] && THINGS[o.kind].furniture && !THINGS[o.kind].seat && !THINGS[o.kind].table && !THINGS[o.kind].machine; }).length
@@ -2159,12 +2193,22 @@ var CafeCore = (function () {
     for (var y = 0; y < s.size; y++) for (var x = 0; x < s.size; x++) { if ((s.floors || {})[x + "," + y] && s.floors[x + "," + y] !== "grey") laid++; }
     var styleP = (s.style && s.style.wall && s.style.wall !== "plaster" ? RATE.wall : 0) + RATE.floors * (tiles ? laid / tiles : 0)
       + (s.items.some(function (o) { return (o.kind === "counter" || o.kind === "buffet") && (o.cstyle || o.tint); }) ? RATE.counters : 0);
+    var lightN = s.items.filter(function (o) { return THINGS[o.kind] && THINGS[o.kind].lamp && !o.off; }).length
+      + Object.keys(s.hang || {}).filter(function (h) { var w = PAINTING[s.hang[h]]; return w && w.light && !(s.hangOff || {})[h]; }).length
+      + RATE.light.ceil * Object.keys(s.ceil || {}).filter(function (c) { return !s.ceil[c].off; }).length;
+    return { seatN: seatN, comfortN: comfortN, decoN: decoN, funN: funN, tiles: tiles, styleP: styleP, lightN: lightN };
+  }
+  function popularity(s, t) {
+    var full = allPlates(s).filter(function (o) { return o.pl.dish && o.pl.n > 0; }), k = {};
+    full.forEach(function (o) { k[o.pl.dish] = 1; });
+    var kinds = Object.keys(k), fullN = full.length, kindsN = kinds.length;
+    var stars = kindsN ? kinds.reduce(function (n, id) { return n + starsOf(s, id); }, 0) / kindsN : 0;
+    var lay = RUN_MEMO ? RUN_MEMO.lay || (RUN_MEMO.lay = layoutDraw(s)) : layoutDraw(s);   // (the café's layout: once per catch-up)
+    var seatN = lay.seatN, comfortN = lay.comfortN, decoN = lay.decoN, funN = lay.funN, tiles = lay.tiles, styleP = lay.styleP;
     // after dark: the lights that are on, against one for every ten floor tiles
     var dark = isDark(s, t), L = RATE.light, lightN = 0, light = 0;
     if (dark) {
-      lightN = s.items.filter(function (o) { return THINGS[o.kind] && THINGS[o.kind].lamp && !o.off; }).length
-        + Object.keys(s.hang || {}).filter(function (h) { var w = PAINTING[s.hang[h]]; return w && w.light && !(s.hangOff || {})[h]; }).length
-        + L.ceil * Object.keys(s.ceil || {}).filter(function (c) { return !s.ceil[c].off; }).length;
+      lightN = lay.lightN;
       light = Math.max(L.worst, Math.min(L.best, (L.best - L.worst) * lightN / Math.max(1, tiles / L.per) + L.worst));
     }
     var P = {
@@ -2375,7 +2419,8 @@ var CafeCore = (function () {
     farmToday(s, now);
     halloweenOver(s, now);
     hauntRun(s, now);
-    RUN_BASE = from;
+    RUN_BASE = from; RUN_MEMO = { seat: {} };
+    try {
     while (guard++ < 200000) {
       var t = nextEvent(s);
       if (!(t <= now)) break;
@@ -2426,6 +2471,7 @@ var CafeCore = (function () {
         if (c.paid && c.gone === t) { s.customers.splice(i, 1); break; }
       }
     }
+    } finally { RUN_MEMO = null; }
     RUN_BASE = null;
     stallsRun(s, from, now);
     s.clock = now;

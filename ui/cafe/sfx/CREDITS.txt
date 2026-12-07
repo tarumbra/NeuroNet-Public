@@ -11,3 +11,6 @@ spinning up and a short whir, faded out over the last 0.9 s; cut by tools/cut_ca
 brew.ogg is the barista counter's espresso machine (21 Nov 2026): not a recording (there wasn't one), made by
 tools/make_cafe_brew.py (pump buzz, the coffee running with a gurgle, a breath of steam, 2.6 s, faded out over 0.9 s).
 A recording at ~/Music/Neurocafe Coffee.<ext> replaces it: python3 tools/cut_cafe_sounds.py brew.
+chop.ogg is the sushi bar's knife on a cutting board (7 Dec 2026): not a recording, made by tools/make_cafe_chop.py
+(six quick chops, blade tick + wooden knock + thump, 2.2 s). A recording at ~/Music/Neurocafe Chopping.<ext> replaces
+it: python3 tools/cut_cafe_sounds.py chop.

@@ -1943,8 +1943,11 @@ console.log("\nThe performance pass (2026-10-25)\n");
 {
   const page = fs.readFileSync(path.join(APP, "ui", "cafe", "cafe.js"), "utf8"), css = fs.readFileSync(path.join(APP, "ui", "cafe", "cafe.css"), "utf8");
   ok("the world is NOT a layer of its own (Cam, 25 Oct: zooming out flashed the day map -- measured: no flashes without it)", !/\.nc-world \{ will-change: transform; \}/.test(css) && !/body\.nc-rerast \.nc-world/.test(css)
-     && /rerast = setTimeout\(/.test(page) && /let rasterSc = 0, groundSc = 0, rerast = 0;/.test(page));
+     && /rerast = setTimeout\(/.test(page) && /let rasterSc = 0, groundSc = 0, rerast = 0/.test(page));
   ok("  the ground is a layer of its own, drawn afresh only after a big change of zoom", /\.nc-groundbox \{ will-change: transform; \}/.test(css) && /sc \/ groundSc > 1\.6/.test(page));
+  ok("  (7 Dec, the zoom flash) the ground is never dropped as a layer: a fresh copy goes under it and the old one leaves after",
+    !/nc-rerast-g/.test(css) && !/classList\.add\(\.\.\.cls\)/.test(page) && /old\.parentNode\.insertBefore\(neu, old\)/.test(page) && /setTimeout\(\(\) => old\.remove\(\), 500\)/.test(page));
+  ok("(7 Dec) the sushi bar sounds like a knife on a board, not the stove", /sushibar: "chop"/.test(page) && /chop: \.3/.test(page) && fs.existsSync(path.join(__dirname, "../ui/cafe/sfx/chop.ogg")));
   ok("  the things that move every tick are layers of their own", /\.nc-person, \.nc-bub, \.nc-lampglow, \.nc-hen, \.nc-hord, \.nc-ring, \.nc-burnbar, \.nc-pglow, \.nc-mglow\.jukebox \{ will-change: transform; \}/.test(css));
   ok("no endless animation: the jukebox glow's hue has no transition, and is stepped on the glow (not the page)", !/transition: filter 1s linear/.test(css) && /\.nc-mglow\.jukebox"\)\.forEach\(\(g\) =>/.test(page) && !/body\.style\.setProperty\("--nc-hue"/.test(page));
   ok("the clock's tick writes timers only when they change", /if \(e\.textContent !== c\) e\.textContent = c;/.test(page) && /if \(e\.style\.getPropertyValue\("--p"\) !== p\)/.test(page) && /if \(e\.firstChild\.style\.width !== w\)/.test(page));
@@ -2479,6 +2482,24 @@ console.log("\nHalf walls: built on the lines between tiles (2026-11-08, Cam)\n"
   ok("fake grass, a floor for inside (its own tile, mower stripes)", C.FLOOR.turf && C.FLOOR.turf.name === "Fake grass" && !C.FLOOR.turf.patio && fs.existsSync(path.join(APP, "ui", "cafe", "art", "floor-turf.webp"))
      && /"floor-turf":\[256,202\]/.test(fs.readFileSync(path.join(APP, "ui", "cafe", "art", "manifest.js"), "utf8")) && A(s, "floorPaint", {id: "turf", x: 2, y: 2}, t).ok);
   ok("Rosa's lesson the first time, then not again", C.view(s, t).halfWalls.lesson && !C.view(A(s, "lesson", {id: "halfwalls"}, t).state, t).halfWalls.lesson && !A(s, "lesson", {id: "nope"}, t).ok);
+}
+
+console.log("\nThe catch-up freeze (7 Dec 2026, Cam: \"fix catch-up freeze first please\")\n");
+{
+  const t = T0;
+  let s = classic(skipped());
+  s.coins = 20000; s.xp = C.XP[8]; s.size = 6;
+  const put = (st, kind, x, y, dir) => { let r = A(st, "buy", {kind}, t); if (!r.ok) throw new Error(r.error); r = A(r.state, "place", {kind, x, y, dir}, t); if (!r.ok) throw new Error(r.error); return r.state; };
+  s = put(s, "table", 2, 4, 0);
+  s = put(s, "chair", 2, 5, 3);
+  const before = C.seats(s).length, t0 = Date.now();
+  const away = C.advance(JSON.parse(JSON.stringify(s)), t + 7 * 24 * 3600e3);
+  ok("a week away is caught up in a few seconds, not a minute and a half", Date.now() - t0 < 8000, (Date.now() - t0) + " ms");
+  const s2 = put(away, "chair", 3, 4, 2);
+  ok("  once caught up, what it remembered is let go: a chair put down after counts at once", before === 1 && C.seats(s2).length === 2 && C.popularity(s2, away.at).seatN === 2);
+  const src = fs.readFileSync(path.join(__dirname, "../ui/cafe/cafecore.js"), "utf8");
+  ok("  only while catching up: seats, plates, machines, walks and the street are remembered, and forgotten in a finally",
+     /RUN_MEMO = \{ seat: \{\} \};/.test(src) && /\} finally \{ RUN_MEMO = null; \}/.test(src) && (src.match(/if \(RUN_MEMO/g) || []).length >= 4);
 }
 
 console.log("\n" + pass + " passed, " + fail + " failed");
