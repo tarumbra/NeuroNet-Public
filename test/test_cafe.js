@@ -2035,11 +2035,8 @@ console.log("\nWall lights on and off (Cam, 25 Oct)\n");
 console.log("\nThe performance pass (2026-10-25)\n");
 {
   const page = fs.readFileSync(path.join(APP, "ui", "cafe", "cafe.js"), "utf8"), css = fs.readFileSync(path.join(APP, "ui", "cafe", "cafe.css"), "utf8");
-  ok("the world is NOT a layer of its own (Cam, 25 Oct: zooming out flashed the day map -- measured: no flashes without it)", !/\.nc-world \{ will-change: transform; \}/.test(css) && !/body\.nc-rerast \.nc-world/.test(css)
-     && /rerast = setTimeout\(/.test(page) && /let rasterSc = 0, groundSc = 0, rerast = 0/.test(page));
-  ok("  the ground is a layer of its own, drawn afresh only after a big change of zoom", /\.nc-groundbox \{ will-change: transform; \}/.test(css) && /sc \/ groundSc > 1\.6/.test(page));
-  ok("  (7 Dec, the zoom flash) the ground is never dropped as a layer: a fresh copy goes under it and the old one leaves after",
-    !/nc-rerast-g/.test(css) && !/classList\.add\(\.\.\.cls\)/.test(page) && /old\.parentNode\.insertBefore\(neu, old\)/.test(page) && /setTimeout\(\(\) => old\.remove\(\), 500\)/.test(page));
+  ok("the world is NOT a layer of its own (Cam, 25 Oct: zooming out flashed the day map -- measured: no flashes without it)", !/\.nc-world \{ will-change: transform; \}/.test(css) && !/body\.nc-rerast/.test(css));
+  ok("  nor the ground (Manthie, 8 Dec: swapping its layer after a zoom showed the grass over everything): zooming changes no layers", !/\.nc-groundbox \{ will-change/.test(css) && !/freshGround|rerast/.test(page));
   ok("(7 Dec) the sushi bar sounds like a knife on a board, not the stove", /sushibar: "chop"/.test(page) && /chop: \.3/.test(page) && fs.existsSync(path.join(__dirname, "../ui/cafe/sfx/chop.ogg")));
   ok("  the things that move every tick are layers of their own", /\.nc-person, \.nc-bub, \.nc-lampglow, \.nc-hen, \.nc-hord, \.nc-ring, \.nc-burnbar, \.nc-pglow, \.nc-mglow\.jukebox \{ will-change: transform; \}/.test(css));
   ok("no endless animation: the jukebox glow's hue has no transition, and is stepped on the glow (not the page)", !/transition: filter 1s linear/.test(css) && /\.nc-mglow\.jukebox"\)\.forEach\(\(g\) =>/.test(page) && !/body\.style\.setProperty\("--nc-hue"/.test(page));

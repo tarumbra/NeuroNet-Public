@@ -8,6 +8,12 @@ the updater take the version from `VERSION`; a release is a git tag
 `starter-files-…` tag it names along with the release. Then `python3 tools/make_public.py` makes the public release: the same version without any of Cam's data (the starter), as one commit in its own repository (tools/public.json names it).
 NeuroTrain's starter library (since 1.0.193 the programs too, never athletes) is made the same way: `node ~/Work/NeuroTrain/tools/make_library.js`, then commit `library/starter.json` in NeuroTrain before `tools/push_apps.sh`.
 
+## 1.0.197 — NeuroCafe: zooming without the grass on top (8 December 2026)
+
+Cam (8 Dec 2026): "Now the issue only occurs when zooming in and out. the grass underneath the cafe goes to the top layer of the game and hides everything else underneath it for a few seconds."
+
+- **Zooming in and out no longer shows the grass over the café.** After a big zoom the ground used to be swapped for a freshly drawn copy, and on some graphics cards everything above it was rebuilt while the grass showed on top. Now nothing is swapped when you zoom: the ground is drawn with the rest, and zooming measured just as smooth.
+
 ## 1.0.196 — NeuroCafe: no flash collecting money, every seat filled first, Christmas and Yule (8 December 2026)
 
 Manthie's PC (8 Dec 2026): NeuroCafe "still flashing the screen when she clicks on objects to collect the money". Cam: "customers fill all the seats inside the cafe and only when there is no seat left on the premsis they will grab take away meals", and Q22 answered for Christmas.

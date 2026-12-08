@@ -919,9 +919,8 @@ body.nc-selecting #nc-main { cursor: crosshair; }
    came through with the night's wash missing (the day ground) or the ground missing. Measured with the GPU over 9 zooms:
    flashes in 5 with the world's layer, none without; panning costs about 7% more on the main thread. The ground keeps
    its own layer (below). */
-/* the ground (grass, roads, the painted ground's soft-edged filter -- half of a whole redraw) is a layer of its own, drawn
-   afresh only when the zoom has moved a long way from where it was last drawn (a fresh copy laid under it: cafe.js freshGround) */
-.nc-groundbox { will-change: transform; }
+/* the ground is NOT a layer of its own either (8 Dec 2026, Manthie): swapping its layer after a zoom showed the grass over
+   everything for a few seconds on her NVIDIA card. Drawn with the rest, zooming measured no slower. */
 .nc-person, .nc-bub, .nc-lampglow, .nc-hen, .nc-hord, .nc-ring, .nc-burnbar, .nc-pglow, .nc-mglow.jukebox { will-change: transform; }
 /* (2026-10-26) the fog machine's puffs and a walker's swaying picture, each its own layer too: their beat changed
    opacity/transform in the world's own layer and repainted a world-sized patch each time */
