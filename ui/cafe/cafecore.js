@@ -166,22 +166,22 @@ var CafeCore = (function () {
     // advent door), then yours for good. Times and prices in line with dishes of the same length. The stove's are on the
     // cookbook's Christmas tab; egg nog and mulled cider at the barista counter, the prawn cocktail at the sushi bar, the
     // four shakes at the milkshake counter (each in its own counter's book). Stand-in pictures till Sheet 58 is cut in.
-    { id: "mincepies", menu: "christmas", secret: true, event: "christmas", baubles: 30, name: "Mince pies", level: 1, secs: 300, price: 6 },
-    { id: "gingerbreadmen", menu: "christmas", secret: true, event: "christmas", baubles: 30, name: "Gingerbread men", level: 1, secs: 240, price: 6 },
-    { id: "maplepotatoes", menu: "christmas", secret: true, event: "christmas", baubles: 45, name: "Maple bacon potatoes", level: 1, secs: 1200, price: 8 },
-    { id: "pavlova", menu: "christmas", secret: true, event: "christmas", baubles: 50, name: "Pavlova", level: 1, secs: 1500, price: 9 },
-    { id: "yulelog", menu: "christmas", secret: true, event: "christmas", baubles: 55, name: "Yule log", level: 1, secs: 1800, price: 9 },
-    { id: "stickydate", menu: "christmas", secret: true, event: "christmas", baubles: 60, name: "Sticky date pudding", level: 1, secs: 2400, price: 10 },
-    { id: "xmaspudding", menu: "christmas", secret: true, event: "christmas", baubles: 70, name: "Christmas pudding", level: 1, secs: 5400, price: 12 },
-    { id: "xmasroast", menu: "christmas", secret: true, event: "christmas", baubles: 75, name: "Christmas roast", level: 1, secs: 7200, price: 13 },
-    { id: "roastturkey", menu: "christmas", secret: true, event: "christmas", baubles: 90, name: "Roast turkey with cranberry", level: 1, secs: 14400, price: 14 },
-    { id: "eggnog", menu: "coffee", secret: true, event: "christmas", baubles: 30, name: "Egg nog", level: 1, secs: 60, price: 5 },
-    { id: "mulledcider", menu: "coffee", secret: true, event: "christmas", baubles: 35, name: "Mulled cider", level: 1, secs: 90, price: 5 },
-    { id: "prawncocktail", menu: "sushi", secret: true, event: "christmas", baubles: 45, name: "Prawn cocktail", level: 1, secs: 300, price: 12 },
-    { id: "candycaneshake", menu: "shakes", secret: true, event: "christmas", baubles: 35, name: "Candy cane shake", level: 1, secs: 60, price: 6 },
-    { id: "gingerbreadshake", menu: "shakes", secret: true, event: "christmas", baubles: 35, name: "Gingerbread shake", level: 1, secs: 60, price: 6 },
-    { id: "whitexmasshake", menu: "shakes", secret: true, event: "christmas", baubles: 40, name: "White Christmas shake", level: 1, secs: 75, price: 7 },
-    { id: "puddingshake", menu: "shakes", secret: true, event: "christmas", baubles: 45, name: "Christmas pudding shake", level: 1, secs: 75, price: 7 },
+    { id: "mincepies", menu: "christmas", secret: true, event: "christmas", baubles: 300, name: "Mince pies", level: 1, secs: 300, price: 6 },
+    { id: "gingerbreadmen", menu: "christmas", secret: true, event: "christmas", baubles: 300, name: "Gingerbread men", level: 1, secs: 240, price: 6 },
+    { id: "maplepotatoes", menu: "christmas", secret: true, event: "christmas", baubles: 450, name: "Maple bacon potatoes", level: 1, secs: 1200, price: 8 },
+    { id: "pavlova", menu: "christmas", secret: true, event: "christmas", baubles: 500, name: "Pavlova", level: 1, secs: 1500, price: 9 },
+    { id: "yulelog", menu: "christmas", secret: true, event: "christmas", baubles: 550, name: "Yule log", level: 1, secs: 1800, price: 9 },
+    { id: "stickydate", menu: "christmas", secret: true, event: "christmas", baubles: 600, name: "Sticky date pudding", level: 1, secs: 2400, price: 10 },
+    { id: "xmaspudding", menu: "christmas", secret: true, event: "christmas", baubles: 700, name: "Christmas pudding", level: 1, secs: 5400, price: 12 },
+    { id: "xmasroast", menu: "christmas", secret: true, event: "christmas", baubles: 750, name: "Christmas roast", level: 1, secs: 7200, price: 13 },
+    { id: "roastturkey", menu: "christmas", secret: true, event: "christmas", baubles: 900, name: "Roast turkey with cranberry", level: 1, secs: 14400, price: 14 },
+    { id: "eggnog", menu: "coffee", secret: true, event: "christmas", baubles: 300, name: "Egg nog", level: 1, secs: 60, price: 5 },
+    { id: "mulledcider", menu: "coffee", secret: true, event: "christmas", baubles: 350, name: "Mulled cider", level: 1, secs: 90, price: 5 },
+    { id: "prawncocktail", menu: "sushi", secret: true, event: "christmas", baubles: 450, name: "Prawn cocktail", level: 1, secs: 300, price: 12 },
+    { id: "candycaneshake", menu: "shakes", secret: true, event: "christmas", baubles: 350, name: "Candy cane shake", level: 1, secs: 60, price: 6 },
+    { id: "gingerbreadshake", menu: "shakes", secret: true, event: "christmas", baubles: 350, name: "Gingerbread shake", level: 1, secs: 60, price: 6 },
+    { id: "whitexmasshake", menu: "shakes", secret: true, event: "christmas", baubles: 400, name: "White Christmas shake", level: 1, secs: 75, price: 7 },
+    { id: "puddingshake", menu: "shakes", secret: true, event: "christmas", baubles: 450, name: "Christmas pudding shake", level: 1, secs: 75, price: 7 },
     // V26 q6 (N62 Counter Sheet 1): the milkshake counter's and the sushi bar's own books -- made at the counter and
     // served on its own top. Shakes in 1-4 minutes; sushi 5-20 minutes and dearer.
     { id: "strawshake", menu: "shakes", name: "Strawberry milkshake", level: 9, secs: 60, price: 6 },
@@ -1574,7 +1574,10 @@ var CafeCore = (function () {
     halloween: Object.assign({}, EVENT, { icon: "🎃", cur: "candy", one: "candy", many: "candy", house: "mansion", houseName: "the haunted house", next: "next October" }),
     christmas: { id: "christmas", name: "Christmas and Yule", serve: 1, tipChance: 0.3, tip: [1, 3], until: "6 January", icon: "🎄", cur: "baubles", one: "bauble", many: "baubles",
                  house: "santa", houseName: "Santa's house", next: "next December" } };
-  /** An event thing's price, in its own event's currency. */
+  /** An event thing's price, in its own event's currency. (8 Dec 2026, Cam: "make the event items more expensive ...
+      this should feel like a well earnt feat that is achieved slowly over the course of the event": Christmas's prices
+      ten times what they were, 300 to 900 baubles; Manthie earned ~400 an hour, so the 16 take ~19 hours of play, and
+      the advent doors' baubles five times what they were.) */
   function evPrice(x) { return x.candy || x.baubles || 0; }
   var EVENT_ITEMS = [].concat(
     DISHES.filter(function (d) { return d.event; }).map(function (d) { return { id: d.id, kind: "dish", name: d.name, candy: evPrice(d), ev: d.event, pic: "dish-" + d.id }; }),
@@ -1676,13 +1679,13 @@ var CafeCore = (function () {
   // your storage the day it's in the game. Every door goes in the diary. s.advent = {year, open: [n...], seen: day}.
   var ADVENT = [
     null,
-    [{ kind: "baubles", n: 25 }], [{ kind: "coins", n: 500 }], [{ kind: "thing", id: "xmastree_s", name: "A small Christmas tree" }], [{ kind: "potion", id: "chef", n: 1 }],
-    [{ kind: "baubles", n: 30 }], [{ kind: "recipe", id: "mincepies" }], [{ kind: "thing", id: "xmas_wreath", name: "A wreath for the wall" }], [{ kind: "coins", n: 800 }],
-    [{ kind: "baubles", n: 35 }], [{ kind: "potion", id: "mastery", n: 1 }], [{ kind: "thing", id: "xmas_presents", name: "A pile of presents" }], [{ kind: "coins", n: 1000 }],
-    [{ kind: "recipe", id: "gingerbreadmen" }], [{ kind: "baubles", n: 40 }], [{ kind: "potion", id: "golden", n: 1 }], [{ kind: "thing", id: "xmas_fairylights", name: "Fairy lights" }],
-    [{ kind: "coins", n: 1500 }], [{ kind: "baubles", n: 50 }], [{ kind: "potion", id: "crowd", n: 1 }], [{ kind: "thing", id: "xmas_snowman", name: "A snowman for outside" }],
-    [{ kind: "recipe", id: "mulledcider" }, { kind: "thing", id: "yulehearth", name: "The Yule log hearth" }], [{ kind: "baubles", n: 60 }], [{ kind: "coins", n: 2000 }],
-    [{ kind: "thing", id: "xmastree_l", name: "A tall Christmas tree" }, { kind: "baubles", n: 150 }, { kind: "guest", id: "santaclaus", name: "A visit from Santa" }]];
+    [{ kind: "baubles", n: 125 }], [{ kind: "coins", n: 500 }], [{ kind: "thing", id: "xmastree_s", name: "A small Christmas tree" }], [{ kind: "potion", id: "chef", n: 1 }],
+    [{ kind: "baubles", n: 150 }], [{ kind: "recipe", id: "mincepies" }], [{ kind: "thing", id: "xmas_wreath", name: "A wreath for the wall" }], [{ kind: "coins", n: 800 }],
+    [{ kind: "baubles", n: 175 }], [{ kind: "potion", id: "mastery", n: 1 }], [{ kind: "thing", id: "xmas_presents", name: "A pile of presents" }], [{ kind: "coins", n: 1000 }],
+    [{ kind: "recipe", id: "gingerbreadmen" }], [{ kind: "baubles", n: 200 }], [{ kind: "potion", id: "golden", n: 1 }], [{ kind: "thing", id: "xmas_fairylights", name: "Fairy lights" }],
+    [{ kind: "coins", n: 1500 }], [{ kind: "baubles", n: 250 }], [{ kind: "potion", id: "crowd", n: 1 }], [{ kind: "thing", id: "xmas_snowman", name: "A snowman for outside" }],
+    [{ kind: "recipe", id: "mulledcider" }, { kind: "thing", id: "yulehearth", name: "The Yule log hearth" }], [{ kind: "baubles", n: 300 }], [{ kind: "coins", n: 2000 }],
+    [{ kind: "thing", id: "xmastree_l", name: "A tall Christmas tree" }, { kind: "baubles", n: 750 }, { kind: "guest", id: "santaclaus", name: "A visit from Santa" }]];
   /** The season's year (December's: early January still counts as last year's Christmas). */
   function adventYear(now) { var d = new Date(now); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); }
   /** The last door that's open to you today: 0 before 1 December (or with Christmas off), the date through December

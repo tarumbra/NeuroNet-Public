@@ -1374,13 +1374,14 @@ console.log("\nChristmas and Yule, Drop 1: baubles, Santa's house, the advent ca
      && so.state.candy === 1 && so.state.baubles === 0);
   ok("  baubles left on a table are picked up like candy", (() => { const g = JSON.parse(JSON.stringify(skipped(D))); const tb = {uid: 999, kind: "table", x: 1, y: 3, dir: 0, baubles: 3}; g.items.push(tb); const r = A(g, "tip", {uid: 999}, D); return r.ok && r.state.baubles === 3 && !r.state.items.find((i) => i.uid === 999).baubles; })());
   // unlocking: at Santa's house, with baubles, while it's on
-  const rich = Object.assign(skipped(D), {xp: C.XP[30], coins: 1e6, size: 8, baubles: 500});
+  const rich = Object.assign(skipped(D), {xp: C.XP[30], coins: 1e6, size: 8, baubles: 5000});
   ok("  a Christmas recipe is unlocked at Santa's house: build it first", /Santa's house first/.test(A(rich, "candyBuy", {id: "yulelog"}, D).error || ""));
   const santa = A(rich, "decorPlace", {id: "santa", x: 11, y: 1.3}, D).state;
   const ub = A(santa, "candyBuy", {id: "yulelog"}, D);
-  ok("  then it takes baubles, not candy, and it's yours for good: in the cookbook's Christmas tab, cookable", ub.ok && ub.state.baubles === 500 - C.DISH.yulelog.baubles && ub.state.secrets.includes("yulelog") && /Christmas tab/.test(ub.msg || "")
+  ok("  then it takes baubles, not candy, and it's yours for good: in the cookbook's Christmas tab, cookable", ub.ok && ub.state.baubles === 5000 - C.DISH.yulelog.baubles && ub.state.secrets.includes("yulelog") && /Christmas tab/.test(ub.msg || "")
      && A(ub.state, "cook", {uid: ub.state.items.find((i) => i.kind === "stove").uid, dish: "yulelog"}, D).ok);
-  ok("  a counter's Christmas recipe says which book it's in; not enough baubles says so", /barista counter's book/.test(A(santa, "candyBuy", {id: "eggnog"}, D).msg || "") && /takes 90 baubles; you have 10/.test(A(Object.assign({}, santa, {baubles: 10}), "candyBuy", {id: "roastturkey"}, D).error || ""));
+  ok("  a counter's Christmas recipe says which book it's in; not enough baubles says so", /barista counter's book/.test(A(santa, "candyBuy", {id: "eggnog"}, D).msg || "") && /takes 900 baubles; you have 10/.test(A(Object.assign({}, santa, {baubles: 10}), "candyBuy", {id: "roastturkey"}, D).error || ""));
+  ok("  (8 Dec, Cam: a well earnt feat over the event) Christmas's recipes cost 300 to 900 baubles, 7,700 for the 16", (() => { const xs = C.DISHES.filter((d) => d.event === "christmas"); return xs.length === 16 && Math.min(...xs.map((d) => d.baubles)) === 300 && Math.max(...xs.map((d) => d.baubles)) === 900 && xs.reduce((a, d) => a + d.baubles, 0) === 7700; })());
   ok("  closed after Twelfth Night", /closed till next December/.test(A(santa, "candyBuy", {id: "pavlova"}, at(2027, 0, 8)).error || ""));
   ok("  still locked, a Christmas dish says where it's unlocked", /baubles at Santa's house/.test(A(rich, "cook", {uid: rich.items.find((i) => i.kind === "stove").uid, dish: "pavlova"}, D).error || ""));
   // the advent calendar
@@ -1393,7 +1394,7 @@ console.log("\nChristmas and Yule, Drop 1: baubles, Santa's house, the advent ca
   ok("  door 7 opens late on the 12th, once; door 13 not till the 13th", d7.ok && !A(d7.state, "advent", {n: 7}, D12).ok && /13 December/.test(A(d7.state, "advent", {n: 13}, D12).error || "") && (d7.events || []).some((e) => e.kind === "advent" && e.n === 7));
   const d6 = A(d7.state, "advent", {n: 6}, D12), d1 = A(d6.state, "advent", {n: 1}, D12), d2 = A(d1.state, "advent", {n: 2}, D12);
   ok("  door 6 gives the mince pies recipe, door 1 baubles, door 2 coins (scaled to the level, as Aunty's box)", d6.state.secrets.includes("mincepies") && d6.state.eventGot.includes("mincepies")
-     && d1.state.baubles === 25 && d2.state.coins > c0 && d2.state.coins - c0 === C.adventGifts(d1.state, 2)[0].n && C.adventGifts(Object.assign({}, d1.state, {xp: C.XP[20]}), 2)[0].n === 500);
+     && d1.state.baubles === 125 && d2.state.coins > c0 && d2.state.coins - c0 === C.adventGifts(d1.state, 2)[0].n && C.adventGifts(Object.assign({}, d1.state, {xp: C.XP[20]}), 2)[0].n === 500);
   ok("  a gift not painted yet (door 7's wreath) is yours for good and waits, to land in storage once it's in the game", d7.state.eventGot.includes("xmas_wreath") && d7.state.owed.xmas_wreath === 1);
   ok("  every door goes in the diary", d2.state.diary.filter((e) => e.kind === "advent").length === 4);
   ok("  opening by itself once a day: seen today, not tomorrow", (() => { const r = A(d2.state, "adventSeen", {}, D12); return C.view(r.state, D12).advent.seen && !C.view(r.state, at(2026, 11, 13)).advent.seen && C.view(r.state, D12).advent.shut === 8; })());

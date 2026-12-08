@@ -8,6 +8,13 @@ the updater take the version from `VERSION`; a release is a git tag
 `starter-files-…` tag it names along with the release. Then `python3 tools/make_public.py` makes the public release: the same version without any of Cam's data (the starter), as one commit in its own repository (tools/public.json names it).
 NeuroTrain's starter library (since 1.0.193 the programs too, never athletes) is made the same way: `node ~/Work/NeuroTrain/tools/make_library.js`, then commit `library/starter.json` in NeuroTrain before `tools/push_apps.sh`.
 
+## 1.0.199 — NeuroCafe: Christmas is earnt over the whole event (8 December 2026)
+
+Cam (8 Dec 2026): "make the event items more expensive manthies has already unlocked a bulk load and chirstmas event has just realesed this should feel like a well earnt feat that is achieved slowly over the course of the event."
+
+- **Santa's house costs ten times what it did**: 300 baubles for mince pies or egg nog, up to 900 for the roast turkey, 7,700 for all 16 (about 19 hours of play in a busy café). Anything already unlocked stays yours.
+- **The advent calendar's baubles are five times bigger** (125 to 750), to keep up.
+
 ## 1.0.198 — NeuroCafe: zooming without the flash, found on a screen recording (8 December 2026)
 
 Cam (8 Dec 2026): "Still does it and the flash is more intense, would it help to move the game onto using the same graphic processing as my pc?"
