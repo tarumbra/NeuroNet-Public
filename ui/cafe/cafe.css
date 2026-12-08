@@ -1051,3 +1051,28 @@ body[data-fx="light"] .nc-mglow { display: none; }
 .nc-dy-gains .nc-unlock.bad > span { color: #a8322a; }
 .nc-dy-note { margin: 0 auto 8px; max-width: 40ch; padding: 6px 12px; border-radius: 8px; background: rgba(154, 90, 34, .12); font-weight: 700; }
 @media (max-width: 560px) { .nc-dy-row { grid-template-columns: 36px 1fr; } .nc-dy-pic { width: 36px; height: 36px; } .nc-dy-sum { grid-column: 2; } }
+
+/* ---- Christmas (Q22, Drop 1): the bauble and the advent calendar, drawn till Sheet 59 is painted ---- */
+.nc-bauble { width: 1.05em; height: 1.05em; vertical-align: -0.16em; flex: none; }
+.nc-baubles { border-color: #6e1410; background: #f6d9c8; color: #4a1208; }
+.nc-baubles:hover { background: #fbe6da; }
+.nc-card-pop.advent { width: min(760px, 94vw); }
+.nc-adv-say { margin: 6px 4px 12px; text-align: center; }
+.nc-adv-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; padding: 14px; border-radius: 14px;
+  background: radial-gradient(circle at 20% 15%, #2d5a3c 0, #1c3a28 60%, #142a1d 100%); border: 3px solid #5a2e12; box-shadow: inset 0 0 0 2px #c99a2e; }
+.nc-adv-door { position: relative; aspect-ratio: 1; border-radius: 9px; border: 2px solid #5a2e12; font: inherit; color: #fff8e8; cursor: pointer;
+  background: var(--door, #b8322c); box-shadow: inset 0 0 0 2px rgba(255, 240, 200, .35), 0 2px 0 rgba(0, 0, 0, .35); display: flex; align-items: center; justify-content: center; padding: 0; }
+
+.nc-adv-door b { font-size: 22px; font-weight: 900; text-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+.nc-adv-door.big { grid-column: span 2; aspect-ratio: auto; }
+.nc-adv-door.big b { font-size: 30px; }
+.nc-adv-door.ready { box-shadow: inset 0 0 0 2px rgba(255, 240, 200, .6), 0 0 10px 3px rgba(255, 214, 90, .7); }   /* (a still glow: N40, no endless animations) */
+.nc-adv-door.ready:hover { transform: translateY(-2px); }
+.nc-adv-door.later { opacity: .5; cursor: default; filter: saturate(.6); }
+.nc-adv-door.open { background: #fff4dc; color: #4a2208; flex-direction: column; gap: 2px; cursor: default; }
+.nc-adv-door.open b { position: absolute; top: 3px; left: 6px; font-size: 12px; text-shadow: none; opacity: .7; }
+.nc-adv-in { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; justify-content: center; padding: 14px 4px 4px; font-size: 12px; font-weight: 800; }
+.nc-adv-g { display: inline-flex; align-items: center; gap: 2px; }
+.nc-adv-g img { width: 34px; height: 34px; object-fit: contain; }
+.nc-adv-g.txt { font-size: 11px; line-height: 1.15; text-align: center; font-weight: 700; }
+.nc-adv-door[style*="background-image"] { background-size: cover; background-position: center; }   /* (after the shorthand above, which would reset it) */

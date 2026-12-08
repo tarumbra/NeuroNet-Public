@@ -82,6 +82,10 @@
   const has = (id) => !!ART[id];
   const META = window.CafeArtMeta || {};
   const COIN = `<svg class="nc-coin" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#f1c24a" stroke="#8a5a14" stroke-width="1.4"/><circle cx="8" cy="8" r="4.2" fill="none" stroke="#c8902a" stroke-width="1.2"/></svg>`;
+  // (Q22, Christmas) a bauble, Christmas's currency, till the advent sheet's painted one is cut in
+  const BAUBLE = has("advent-bauble") ? `<img class="nc-bauble" alt="" src="${"cafe/art/advent-bauble.webp"}">` : `<svg class="nc-bauble" viewBox="0 0 16 16" aria-hidden="true"><rect x="6.2" y="0.8" width="3.6" height="2.6" rx="0.6" fill="#e8c35a" stroke="#7a5a12" stroke-width="0.9"/><circle cx="8" cy="9.4" r="6" fill="#d8332f" stroke="#6e1410" stroke-width="1.3"/><path d="M3.4 8.4 Q8 10.6 12.6 8.4" fill="none" stroke="#f4d46a" stroke-width="1.2"/><circle cx="5.8" cy="7.2" r="1.3" fill="#fff" opacity=".55"/></svg>`;
+  /** An event's currency mark: candy's sweet, or a bauble. */
+  const curIc = (cur) => cur === "baubles" ? BAUBLE : "🍬";
   const num = (n) => Number(n || 0).toLocaleString();
   const coins = (n, cls) => `<span class="nc-coins${cls ? " " + cls : ""}">${COIN}${num(n)}</span>`;
   function clock(ms) {
@@ -243,6 +247,7 @@
     if (e.kind === "coins") floatAt(e.decor ? document.querySelector(`[data-decor="${e.decor}"]`) : document.querySelector('[data-kind="till"]'), `+${e.n}`, "coin");
     if (e.kind === "xp") floatAt(document.querySelector(`[data-uid="${e.uid}"]`), `+${e.n} XP`, "xp");
     if (e.kind === "candy") floatAt(document.querySelector(`[data-uid="${e.uid}"]`), `+${e.n} 🍬`, "candy");   // (Halloween)
+    if (e.kind === "baubles") floatAt(document.querySelector(`[data-uid="${e.uid}"]`), `+${e.n}`, "candy bauble");   // (Christmas)
     if (e.kind === "expand") toast("Your café grew!");
     if (e.kind === "patio") toast(e.depth === 3 ? "Your patio's open -- put tables and chairs out there!" : "Your patio grew!");
     if (e.kind === "aunty") auntyLetter(e);
@@ -258,7 +263,7 @@
     if (!el) return;
     const f = document.createElement("div");
     f.className = "nc-float " + cls;
-    f.innerHTML = cls === "coin" ? COIN + esc(text) : esc(text);
+    f.innerHTML = cls === "coin" ? COIN + esc(text) : / bauble$/.test(cls) ? esc(text) + " " + BAUBLE : esc(text);
     const b = el.getBoundingClientRect();
     f.style.left = (b.left + b.width / 2) + "px";
     f.style.top = (b.top + 10) + "px";
@@ -778,10 +783,41 @@
     out.push(ceilHTML(v), switchHTML(v));                                   // (2026-10-24) the ceiling's lights and their switch
     const st = streetThings(v);
     out.push(`<div class="nc-out" id="nc-out">${st.back}${hw.back}</div>${st.front}${patioHTML(v)}<div class="nc-people" id="nc-people"></div>${skyHTML(v)}${selHTML(v)}`);
-    $("nc-room").innerHTML = out.join("");
+    morphRoom($("nc-room"), out.join(""));
     fit();
     wireWorld(v);
     people(v);
+  }
+  /** The room drawn again (8 Dec 2026, Manthie: "flashing the screen when she clicks on objects to collect the money"):
+      every action drew the whole café afresh -- every wall, tile and thing a new picture -- and on her NVIDIA card a
+      frame came through before the new pictures were drawn. Now what's the same is kept, and only what changed is
+      swapped, a level into the containers (the street things' box); the walking people's box is always kept (people()
+      moves them in place). A different number of pieces (building, a thing added or taken away): drawn afresh, as before. */
+  function morphRoom(room, html) {
+    const tp = document.createElement("template");
+    tp.innerHTML = html;
+    morphKids(room, tp.content);
+  }
+  const shallow = (el) => el.cloneNode(false).outerHTML;
+  function morphKids(old, neu) {
+    const a = [...old.children], b = [...neu.children];
+    if (!a.length) { old.replaceChildren(...neu.childNodes); return; }
+    if (a.length !== b.length || a.some((x, i) => x.tagName !== b[i].tagName || x.id !== b[i].id)) {
+      // a piece more or less (the street's hens, a thing put down): every piece that's exactly as it was is kept and put
+      // back in its new order; only the rest come new (the walking people's box always kept)
+      const pool = new Map();
+      a.forEach((x) => { const k = x.id === "nc-people" ? "#people" : x.outerHTML; if (!pool.has(k)) pool.set(k, []); pool.get(k).push(x); });
+      const next = b.map((n) => { const l = pool.get(n.id === "nc-people" ? "#people" : n.outerHTML); return l && l.length ? l.shift() : n; });
+      old.replaceChildren(...next);
+      return;
+    }
+    for (let i = 0; i < a.length; i++) {
+      const o = a[i], n = b[i];
+      if (o.id === "nc-people") continue;
+      if (o.outerHTML === n.outerHTML) continue;
+      if (o.tagName === "DIV" && o.children.length && shallow(o) === shallow(n)) { morphKids(o, n); continue; }
+      o.replaceWith(n);
+    }
   }
   /** The patio's side wall and its side door, a wooden frame in the café's front edge (its railings, along its back, are
       half walls since 2026-11-08). */
@@ -898,6 +934,7 @@
       tp.innerHTML = h.trim();
       const nu = tp.content.firstElementChild;
       nu.addEventListener("click", (e) => { e.stopPropagation(); clickThing(it.uid); });
+      wiredAs(nu, ".nc-thing:not(.ghost)");               // (its click's on: wireWorld won't add another)
       el.replaceWith(nu);
       lastThing.set(it.uid, h);
     }
@@ -1272,7 +1309,7 @@
     if (it.fridge) over += `<span class="nc-cold" title="In the fridge">${SNOW}${it.under.map((u) => `<img alt="" src="${art("dish-" + u.dish.id)}"><b>${u.n}</b>`).join("") || "<b>0</b>"}</span>`;
     if (C.isVend(it) && it.vend > 0) over = `<span class="nc-bub money">${COIN}${num(it.vend)}</span>`;
     if (it.tip) over = `<span class="nc-bub money tip">${COIN}${num(it.tip)}</span>`;      // N42: a tip left on the table
-    if (it.candy) over = `<span class="nc-bub money tip candy">🍬${num(it.candy)}${it.tip ? ` ${COIN}${num(it.tip)}` : ""}</span>`;   // (Halloween: candy left too)
+    if (it.candy || it.baubles) over = `<span class="nc-bub money tip candy">${it.candy ? `🍬${num(it.candy)}` : ""}${it.baubles ? `${it.candy ? " " : ""}${BAUBLE}${num(it.baubles)}` : ""}${it.tip ? ` ${COIN}${num(it.tip)}` : ""}</span>`;   // (Halloween's candy or Christmas's baubles left too)
     if (it.coins) over = `<span class="nc-bub money">${COIN}${num(it.coins)}</span>`;        // V22: a coin machine's takings
     // V26 q6: a milkshake counter's or sushi bar's own top -- what it made, on it
     if (C.isBar(it) && it.plates && it.plates[0].dish && (!st || st.status !== "ready")) over += `<img class="nc-plate" alt="" src="${art("dish-" + it.plates[0].dish.id)}" style="top:24%;width:${Math.round(50 * dishK(it.plates[0].dish.id))}%"><span class="nc-count">${it.plates[0].n}</span>`;
@@ -1307,7 +1344,7 @@
     let label = !st && C.cooks(it) ? cookNm : C.cooks(it) ? (st.status === "free" ? cookNm + ": cook" : st.status === "cooking" ? `Cooking ${st.dish.name}` : st.status === "ready" ? `Serve ${st.dish.name}` : st.status === "burnt" ? "Burnt: throw away" : "Dirty: clean") + (it.selfclean ? " (self-cleaning)" : "")
       : it.kind === "counter" ? (it.dish ? `${it.dish.name}: ${it.n} left` : "Serving counter") + coldNote(it)
       : it.kind === "chair" ? (it.seat ? "Chair (a seat at a table)" : "Chair -- turn it to face a table to make it a seat")
-      : it.tip || it.candy ? `${C.THINGS[it.kind].name}: ${[it.tip ? `a tip of ${it.tip}` : "", it.candy ? `${it.candy} candy` : ""].filter(Boolean).join(" and ")} -- click to pick it up`
+      : it.tip || it.candy || it.baubles ? `${C.THINGS[it.kind].name}: ${[it.tip ? `a tip of ${it.tip}` : "", it.candy ? `${it.candy} candy` : "", it.baubles ? `${it.baubles} bauble${it.baubles > 1 ? "s" : ""}` : ""].filter(Boolean).join(" and ")}: click to pick it up`
       : C.MACHINES[it.kind] ? `${C.THINGS[it.kind].name}${it.coins ? `: ${it.coins} coins -- click to take them` : C.MACHINES[it.kind].play ? " (people come in to play)" : " (people getting up drop coins in)"}`
       : C.THINGS[it.kind] && C.THINGS[it.kind].furniture ? C.THINGS[it.kind].name + (C.isSeat(it) ? (it.seat ? " (a seat at a table)" : " -- turn it to face a table to make it a seat") : "")
       : C.isVend(it) ? `${C.THINGS[it.kind].name}${it.vend ? `: ${it.vend} coins` : ""}`
@@ -1702,15 +1739,20 @@
     const busy = build.floors || build.walls || build.hwalls || build.expand || build.place || build.move || build.pick || build.hang || build.moveHang || build.pickHang;
     return !busy && buyTab === "lighting" && buyCat.lighting === "ceiling";
   }
+  // (8 Dec 2026, Manthie: the screen flashed when she clicked things to collect money) the café isn't drawn afresh on
+  // every action any more -- only what changed is swapped (morphRoom) -- so an element can still be here, wired, from
+  // the last draw. fresh(sel): the elements matching sel that haven't had sel's handler yet, marked as they're handed out.
+  const wiredFor = new WeakMap();
+  function wiredAs(el, sel) { let s = wiredFor.get(el); if (!s) wiredFor.set(el, s = new Set()); if (s.has(sel)) return false; s.add(sel); return true; }
   function wireWorld(v) {
-    const world = $("nc-world");
-    world.querySelectorAll(".nc-thing:not(.ghost)").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); clickThing(+b.dataset.uid, e); }));
+    const world = $("nc-world"), fresh = (sel) => [...world.querySelectorAll(sel)].filter((el) => wiredAs(el, sel));
+    fresh(".nc-thing:not(.ghost)").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); clickThing(+b.dataset.uid, e); }));
     document.body.classList.toggle("nc-street", !!(build && build.street));
     document.body.classList.toggle("nc-selecting", !!(build && build.select));              // (Build > Select: the ground takes the pointer)
     document.body.classList.toggle("nc-painting", !!(build && (build.floors || build.terrain || build.hwalls)));   // PT48: laying floors, things go see-through
     document.body.classList.toggle("nc-papering", !!(build && ((build.walls && build.paper) || build.hang || build.moveHang)));   // N43: the walls take the pointer
     document.body.classList.toggle("nc-building", !!(build && !build.street));                 // V22: paintings can be picked
-    world.querySelectorAll(".nc-art:not(.ghost)").forEach((im) => im.addEventListener("click", (e) => {
+    fresh(".nc-art:not(.ghost)").forEach((im) => im.addEventListener("click", (e) => {
       if (!build && im.classList.contains("light")) {                           // (a wall light, on or off)
         e.stopPropagation();
         const r = act("light", { hang: im.dataset.hang });
@@ -1720,16 +1762,16 @@
       if (!build || build.street || build.hang || build.moveHang || build.paper || build.paint) return;   // (those modes use the click themselves)
       e.stopPropagation(); build = { on: true, pickHang: im.dataset.hang }; draw();
     }));
-    world.querySelectorAll("[data-switch]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (!build) act("light", { all: "ceil" }); }));
+    fresh("[data-switch]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (!build) act("light", { all: "ceil" }); }));
     document.body.classList.toggle("nc-ceiling", ceilMode());
-    world.querySelectorAll(".nc-ceil:not(.ghost)").forEach((im) => im.addEventListener("click", (e) => {
+    fresh(".nc-ceil:not(.ghost)").forEach((im) => im.addEventListener("click", (e) => {
       if (!ceilMode() || build.ceil || build.moveCeil) return;                  // (holding one, the click puts it up)
       e.stopPropagation(); build = { on: true, pickCeil: im.dataset.ceil }; draw();
     }));
-    world.querySelectorAll("[data-order]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (!build) homeSheet(+b.dataset.order); }));
-    world.querySelectorAll("[data-aunty]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (!build) auntyDoor(); }));
-    world.querySelectorAll("[data-cart]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (!build) cartSheet(); }));
-    world.querySelectorAll("[data-plot]").forEach((b) => b.addEventListener("click", (e) => {
+    fresh("[data-order]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (!build) homeSheet(+b.dataset.order); }));
+    fresh("[data-aunty]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (!build) auntyDoor(); }));
+    fresh("[data-cart]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (!build) cartSheet(); }));
+    fresh("[data-plot]").forEach((b) => b.addEventListener("click", (e) => {
       if (potionMode && !build) {                                    // (2026-11-07) the Fresh potion works on a plot that's gone over
         e.stopPropagation();
         const r = act("usePotion", { kind: potionMode, plot: +b.dataset.plot });
@@ -1740,7 +1782,7 @@
       // in Buy's street tabs with nothing in hand: pick the plot (to move or fill in); holding something, the click goes to the ground
       if (build.street && !build.placeDecor && !build.moveDecor && !build.placePlot && !build.movePlot) { e.stopPropagation(); build = { ...streetHome(), pickPlot: +b.dataset.plot }; draw(); }
     }));
-    world.querySelectorAll("[data-decor]").forEach((im) => { if (im.dataset.decor) im.addEventListener("click", (e) => {
+    fresh("[data-decor]").forEach((im) => { if (im.dataset.decor) im.addEventListener("click", (e) => {
       if (!build && im.classList.contains("nc-coop")) { e.stopPropagation(); return coopTap(+im.dataset.decor); }
       if (!build && im.classList.contains("nc-stall")) { e.stopPropagation(); return stallTap(+im.dataset.decor); }
       if (!build && im.classList.contains("nc-shop")) { e.stopPropagation(); bookAt = { sec: null, i: 0 }; return furnitureStore(); }
@@ -2020,7 +2062,7 @@
     if (it.dry) return refill({ uid });                            // V26 q1: run dry -- a click refills it
     if (it.kind === "till") return act("collect", {});
     if (C.isVend(it)) return act("vendCollect", { uid });
-    if (it.tip || it.candy) return act("tip", { uid });
+    if (it.tip || it.candy || it.baubles) return act("tip", { uid });
     if (C.MACHINES[it.kind]) return act("machineCollect", { uid });
     if (C.THINGS[it.kind] && C.THINGS[it.kind].pantry) return pantryBook();
     if (C.THINGS[it.kind] && C.THINGS[it.kind].lamp) return pullCord(uid);
@@ -2389,10 +2431,12 @@
     $("nc-name").textContent = v.name || "NeuroCafe";
     const pct = v.max ? 100 : Math.round(100 * (v.xp - v.xpFrom) / Math.max(1, v.xpTo - v.xpFrom));
     // the Open / Closed sign (2026-10-21): always in sight; click to turn it
-    $("nc-stats").innerHTML = `<button class="nc-sign ${v.open ? "open" : "closed"}" data-sign title="${v.open ? "Open -- click to close: no new customers" : "Closed -- click to open"}">${v.open ? "Open" : "Closed"}</button>${v.sandbox ? `<span class="nc-sandbox" title="Nothing here touches your café">Sandbox</span>` : ""}<span class="nc-pop" title="${esc(popTip(v))}">☺ ${v.open ? v.perMin : 0}<small>/min</small>${v.rush && v.open ? `<i class="nc-rushx">×${v.rush.x}</i>` : ""}</span><span class="nc-level" title="${v.max ? "Top level" : `${num(v.xp)} / ${num(v.xpTo)} XP`}"><b${v.level >= 100 ? ' class="big"' : ""}>${v.level}</b><span class="nc-xp"><i style="width:${pct}%"></i></span><small>${v.max ? "MAX" : `${num(v.xp - v.xpFrom)} / ${num(v.xpTo - v.xpFrom)} XP`}</small></span>${v.event.on || v.candy ? `<button class="nc-candy" data-candy title="${v.event.on ? `Halloween candy: one for every dish you serve, and sometimes a few left on a table. Spend it at the haunted house till ${v.event.until}.` : "Halloween candy -- when Halloween ends, what's left is baked into Halloween dishes for your counters."}">🍬 ${num(v.candy)}</button>` : ""}${coins(v.coins, "big")}`;
+    $("nc-stats").innerHTML = `<button class="nc-sign ${v.open ? "open" : "closed"}" data-sign title="${v.open ? "Open -- click to close: no new customers" : "Closed -- click to open"}">${v.open ? "Open" : "Closed"}</button>${v.sandbox ? `<span class="nc-sandbox" title="Nothing here touches your café">Sandbox</span>` : ""}<span class="nc-pop" title="${esc(popTip(v))}">☺ ${v.open ? v.perMin : 0}<small>/min</small>${v.rush && v.open ? `<i class="nc-rushx">×${v.rush.x}</i>` : ""}</span><span class="nc-level" title="${v.max ? "Top level" : `${num(v.xp)} / ${num(v.xpTo)} XP`}"><b${v.level >= 100 ? ' class="big"' : ""}>${v.level}</b><span class="nc-xp"><i style="width:${pct}%"></i></span><small>${v.max ? "MAX" : `${num(v.xp - v.xpFrom)} / ${num(v.xpTo - v.xpFrom)} XP`}</small></span>${v.event.on || v.candy ? `<button class="nc-candy" data-candy title="${v.event.on ? `Halloween candy: one for every dish you serve, and sometimes a few left on a table. Spend it at the haunted house till ${v.event.until}.` : "Halloween candy -- when Halloween ends, what's left is baked into Halloween dishes for your counters."}">🍬 ${num(v.candy)}</button>` : ""}${v.events && (v.events.christmas.on || v.baubles) ? `<button class="nc-candy nc-baubles" data-baubles title="${v.events.christmas.on ? `Christmas baubles: one for every dish you serve, a few left on tables now and then, and more behind the advent doors. Spend them at Santa's house till ${v.events.christmas.until}.` : "Christmas baubles, kept for next December."}">${BAUBLE} ${num(v.baubles)}</button>` : ""}${coins(v.coins, "big")}`;
     document.body.classList.toggle("nc-in-sandbox", !!v.sandbox);
     const cb = $("nc-stats").querySelector("[data-candy]");
     if (cb) cb.addEventListener("click", () => v.event.mansion ? mansionShop() : toast(v.event.build ? "🎃 Build the haunted house (Build > Buildings) to spend your candy." : "🎃 The haunted house can only be built from 10 to 31 October."));
+    const bb = $("nc-stats").querySelector("[data-baubles]"), X = v.events && v.events.christmas;
+    if (bb) bb.addEventListener("click", () => X.built ? (evAt = "christmas", eventBook()) : toast(X.build ? "🎄 Build Santa's house (Build > Buildings) to spend your baubles." : "🎄 Santa's house can only be built from 1 December to 6 January."));
     $("nc-stats").querySelector("[data-sign]").addEventListener("click", () => {
       if (v.open) confirmBox("Close the café? No new customers will come in until you open again (those inside finish, and the food waits on the counters).", () => { const r = act("setOpen", { open: false }); if (r && r.ok) toast(r.msg); });
       else { const r = act("setOpen", { open: true }); if (r && r.ok) toast(r.msg); }
@@ -2413,6 +2457,7 @@
       + (v.field ? tab("field", `<img alt="" src="${art("crop-wheat-4")}">`, "Farm", "The farm: dig plots with the plow, and fences, a windmill and more to put round them (F)", m === "field", farmWaiting(v)) : "")
       + tab("upgrades", WRENCH, "Upgrades", "Upgrades: fridge components for counters, self-cleaning stoves (P)")
       + tab("book", `<img alt="" src="${art("book-closed")}">`, "Cookbook", "The cookbook: every dish, its time, cost and takings (C)", cookOpen())
+      + (v.advent ? tab("advent", `<span class="nc-tab-emoji">🎄</span>`, "Advent", "The advent calendar: a door a day till Christmas", false, v.advent.shut) : "")
       + tab("diary", DIARY_IC, "Diary", "The café diary: what's happened, and everything that came and went (L)", false, v.diaryNew)
       + tab("bag", `<img alt="" src="cafe/art/ui/icon-bag.webp">`, "Bag", "Your bag: potions, Aunty's food and the things you've stored (G)", false, Object.values(v.inv || {}).reduce((a, b) => a + b, 0) + (v.food || []).length)
       + tab("settings", GEAR, "Settings", "Settings: music, sounds, the sandbox" + (v.sandbox ? " and its dev tools" : ""), false)
@@ -2424,6 +2469,7 @@
     if (v.cart && cartSeen !== v.cart.day + v.cart.tutor.id) { cartSeen = v.cart.day + v.cart.tutor.id; toast(`🐴 ${v.cart.tutor.name} from NeuroVale has pulled up out the front with an order!`); }
     if (v.feast && feastSeen !== v.feast.year && $("nc-modal").hidden) { feastSeen = v.feast.year; halloweenFarewell(v.feast); }
     diaryNews(v);
+    if (v.advent && !v.advent.seen && v.advent.shut && !v.tut && $("nc-modal").hidden) { act("adventSeen", {}); adventBoard(); }
     if (v.aunty && v.aunty.waiting && auntySeen !== state.aunty.day) { auntySeen = state.aunty.day; toast("📦 A delivery from Aunty has arrived!"); }
     if (lastFab === fabHTML) return;
     lastFab = fabHTML;
@@ -2436,6 +2482,7 @@
       if (k === "bag") return bag();
       if (k === "diary") { diaryFresh = new Set(); diaryAt = { tab: "all", pick: null }; return diaryBook(); }
       if (k === "upgrades") return upgrades();
+      if (k === "advent") return adventBoard();
       if (k === "aunty") return auntyDoor();
       if (k === "field") return openTab("farm");
       if (k === "settings") return settings();
@@ -3020,6 +3067,36 @@
     m.querySelector("[data-feast]").addEventListener("click", seen);
     m.onclick = (e) => { if (e.target === m) seen(); };
   }
+  // ---- the advent calendar (Q22, Christmas Drop 1): 24 doors on a board, a door a day from 1 December, every one
+  // still there to open until 6 January. Drawn by the page till Sheet 59's painted board is cut in.
+  const ADV_TINT = ["#b8322c", "#2f6b3e", "#c99a2e", "#1f4f7a"], ADV_DOOR = ["red", "green", "gold", "blue"];
+  /** A door's painted picture (Sheet 59) once it's cut in, as a background under the page's number. */
+  const advPic = (id) => has(id) ? `background-image:url(${art(id)});` : "";
+  function adventGift(g) {
+    if (g.kind === "coins") return `<span class="nc-adv-g">${COIN}${num(g.n)}</span>`;
+    if (g.kind === "baubles") return `<span class="nc-adv-g">${BAUBLE}${num(g.n)}</span>`;
+    if (g.kind === "potion") return `<span class="nc-adv-g" title="${esc((C.POTIONS[g.id] || {}).name || "A potion")}"><img alt="" src="cafe/art/ui/potion-${g.id}.webp"></span>`;
+    if (g.kind === "recipe") return `<span class="nc-adv-g" title="${esc(C.DISH[g.id].name)}"><img alt="" src="${art("dish-" + g.id)}"></span>`;
+    return `<span class="nc-adv-g txt">${esc(g.text || "")}</span>`;
+  }
+  let advJust = 0;
+  function adventBoard() {
+    const v = C.view(state, now()), a = v.advent;
+    if (!a) return toast("🎄 The advent calendar opens on 1 December.");
+    const doors = a.doors.map((d) => {
+      const k = (d.n * 7) % 4, tint = ADV_TINT[k], pic = advPic(d.n === 24 ? "advent-door-24" : "advent-door-" + ADV_DOOR[k]);
+      if (d.open) return `<div class="nc-adv-door open${d.n === advJust ? " nc-reveal" : ""}" style="${advPic("advent-open")}" title="Door ${d.n}"><b>${d.n}</b><div class="nc-adv-in">${d.gifts.map(adventGift).join("")}</div></div>`;
+      return `<button class="nc-adv-door${d.ready ? " ready" : " later"}${d.n === 24 ? " big" : ""}" style="--door:${tint};${pic}" data-door="${d.n}" ${d.ready ? "" : "disabled"} title="${d.ready ? `Open door ${d.n}` : `Door ${d.n} opens on ${d.n} December`}"><b>${d.n}</b></button>`;
+    }).join("");
+    const m = modal(`<button class="nc-x" data-close aria-label="Close">×</button><div class="nc-cb-head"><span class="nc-ribbon">🎄 Advent calendar</span></div>
+      <p class="nc-adv-say">${a.shut ? `${a.shut === 1 ? "A door is" : `${a.shut} doors are`} waiting to be opened. Doors you missed stay shut till you open them, right up to 6 January.` : a.day >= 24 ? "Every door's open. Merry Christmas!" : "Today's door is open. Come back tomorrow for the next one."}</p>
+      <div class="nc-adv-board">${doors}</div>`, "advent", "advent");
+    advJust = 0;
+    m.querySelectorAll("[data-door]").forEach((b) => b.addEventListener("click", () => {
+      const r = act("advent", { n: +b.dataset.door });
+      if (r && r.ok) { cue("page"); advJust = +b.dataset.door; adventBoard(); }
+    }));
+  }
   function auntyLetter(e) {
     modal(`<div class="nc-cb-head"><span class="nc-ribbon">${e.first ? "Your first box!" : "From Aunty"}</span></div>
       <div class="nc-letter"><p>${esc(e.say)}</p><b>${esc(e.sign)}</b></div>
@@ -3234,8 +3311,10 @@
     if (!ev) return;
     evAt = ev.id;
     const tabs = bookTabs(cal.map((e) => ({ id: e.id, title: `${e.name}${e.on ? " -- on now" : ""}`, pic: `<span class="nc-tab-emoji">${e.icon}</span>`, shut: !e.ready })), ev.id, "evsec");
-    const E = v.event, mine = ev.id === E.id;
-    const head = `<h3 class="nc-bk-h">${ev.icon} ${esc(ev.name)}<small class="nc-ev-when${ev.on ? " on" : ""}">${esc(evWhen(ev))}</small></h3>${mine ? `<p class="nc-ev-candy">You have <b>🍬 ${num(v.candy || 0)}</b> candy</p>` : ""}`;
+    // (Q22) Halloween keeps its own view (paintings, the candy store); Christmas, and any event after, comes from v.events
+    const X = (v.events || {})[ev.id], E = ev.id === v.event.id ? v.event : X, mine = !!E && !!X;
+    const ci = X ? curIc(X.cur) : "", many = X ? X.many : "";
+    const head = `<h3 class="nc-bk-h">${ev.icon} ${esc(ev.name)}<small class="nc-ev-when${ev.on ? " on" : ""}">${esc(evWhen(ev))}</small></h3>${mine ? `<p class="nc-ev-candy">You have <b>${ci} ${num(X.have)}</b> ${many}</p>` : ""}`;
     let left, right;
     if (!mine) {
       left = head + `<p class="nc-bk-say">${esc(ev.says)}</p>`;
@@ -3244,14 +3323,14 @@
       const pics = (x) => art(x.kind === "thing" || x.kind === "machine" ? shopPic(x.id) : has(x.pic) ? x.pic : x.pic.replace(/-l$/, ""));
       const all = EV_KINDS.reduce((a2, [k]) => a2.concat(E.items.filter((x) => x.kind === k)), []);
       // V25 q1: the candy store, once everything in the catalogue is yours
-      const store = (v.candyStore || []).map((p) => ({ ...p, id: "cs:" + p.id, pid: p.id, pic: p.id === "lucky" ? "cafe/art/ui/icon-crate.webp" : `cafe/art/ui/potion-${p.id}.webp` }));
+      const store = (ev.id === "halloween" && v.candyStore || []).map((p) => ({ ...p, id: "cs:" + p.id, pid: p.id, pic: p.id === "lucky" ? "cafe/art/ui/icon-crate.webp" : `cafe/art/ui/potion-${p.id}.webp` }));
       const csx = store.find((y) => y.id === evPick);
       const x = csx ? null : all.find((y) => y.id === evPick) || all[0];
       if (x) evPick = x.id;
       left = head + EV_KINDS.map(([k, n]) => ({ n, list: E.items.filter((y) => y.kind === k) })).filter((g) => g.list.length)
         .map((g) => `<h4 class="nc-bk-sub">${g.n} <small>${g.list.filter((y) => y.got).length} / ${g.list.length}</small></h4><div class="nc-cb-dishes">${g.list.map((y) => y.got
           ? bookTile("evpick", y.id, pics(y), y.name, y.id === evPick, y.id === evFlip ? " nc-reveal" : "")
-          : `<button class="nc-cb-dish locked${y.id === evPick ? " on" : ""}" data-evpick="${y.id}" title="A surprise -- ${num(y.candy)} candy">${QM}<small>🍬 ${num(y.candy)}</small></button>`).join("")}</div>`).join("");
+          : `<button class="nc-cb-dish locked${y.id === evPick ? " on" : ""}" data-evpick="${y.id}" title="A surprise: ${num(y.candy)} ${many}">${QM}<small>${ci} ${num(y.candy)}</small></button>`).join("")}</div>`).join("");
       if (store.length) left = head + `<h4 class="nc-bk-sub">🍬 Candy store <small>everything's yours -- spend your candy here</small></h4><div class="nc-cb-dishes">${store.map((y) => bookTile("evpick", y.id, y.pic, y.name, y.id === evPick, "")).join("")}</div>` + left.slice(head.length);
       right = `<p class="nc-bk-say">${esc(ev.says)}</p>`;
       if (csx) right = `<div class="nc-cb-detail"><img class="nc-cb-big" alt="" src="${csx.pic}"><h2>${esc(csx.name)}</h2><p>${esc(csx.says)}</p>
@@ -3259,14 +3338,15 @@
       if (x) {
         const shop = x.kind === "thing" || x.kind === "machine" ? v.shop.find((y) => y.kind === x.id) : null, hp = x.kind === "painting" ? E.paintings.find((p) => p.id === x.id) : null;
         let status, btn = "";
-        if (!x.got) { status = E.on ? `Unlock it with ${num(x.candy)} candy -- then it's yours for good` : "Unlock it next October"; btn = `<button class="nc-btn nc-cb-cook" data-evunlock="${x.id}" ${!E.on || (v.candy || 0) < x.candy ? "disabled" : ""}>Unlock 🍬 ${num(x.candy)}</button>`; }
+        if (!x.got) { status = !E.on ? `Unlock it ${X.next}` : !X.built ? `Build ${X.houseName} (Build > Buildings), then unlock it there with ${num(x.candy)} ${many}` : `Unlock it with ${num(x.candy)} ${many}: then it's yours for good`;
+          btn = `<button class="nc-btn nc-cb-cook" data-evunlock="${x.id}" ${!E.on || !X.built || X.have < x.candy ? "disabled" : ""}>Unlock ${ci} ${num(x.candy)}</button>`; }
         else if (shop) { status = shop.have ? `Yours -- ${shop.have} out` : "Yours to buy, any time"; btn = `<button class="nc-btn nc-cb-cook" data-evbuy="${x.id}" ${v.coins < shop.price ? "disabled" : ""}>Buy ${coins(shop.price)}</button>`; }
         else if (hp) { status = hp.stored ? `Yours -- ${hp.stored} stored` : "Yours: a painting"; btn = `<button class="nc-btn nc-cb-cook" data-evhang="${x.id}" ${!hp.stored && v.coins < hp.price ? "disabled" : ""}>${hp.stored ? "Hang it" : `Buy ${coins(hp.price)}`}</button>`; }
         else if (x.kind === "wall") { status = "Yours: a wallpaper"; btn = `<button class="nc-btn nc-cb-cook" data-evtab="walls">Lay it in Build &gt; Walls</button>`; }
         else if (x.kind === "guest") { status = "Yours: they visit at dusk and after dark, and leave a few coins extra"; }
         else if (x.kind === "rail") { status = "Yours: a railing, for half walls"; btn = `<button class="nc-btn nc-cb-cook" data-evtab="hwalls">Build it in Build &gt; Half walls</button>`; }
         else if (x.kind === "street") { status = "Yours: for outside"; btn = `<button class="nc-btn nc-cb-cook" data-evtab="outside">Place it from Outside</button>`; }
-        else status = "Yours: in your cookbook";
+        else status = x.kind === "dish" && C.DISH[x.id] && C.DISH[x.id].menu !== "christmas" && C.DISH[x.id].menu !== "halloween" ? `Yours: in the ${(C.MENUS.find((m) => m.id === C.DISH[x.id].menu) || { name: "counter" }).name.toLowerCase()}'s book` : "Yours: in your cookbook";
         const restR = right;
         right = (!x.got ? `<div class="nc-cb-detail">${QM_BIG}<h2>A surprise</h2><p>${esc((EV_KINDS.find((k) => k[0] === x.kind) || ["", ""])[1].replace(/s$/, ""))} -- unlock it to see what it is</p>`
           : `<div class="nc-cb-detail"><img class="nc-cb-big${x.id === evFlip ? " nc-reveal" : ""}" alt="" src="${pics(x)}"><h2>${esc(x.name)}</h2><p>${esc((EV_KINDS.find((k) => k[0] === x.kind) || ["", ""])[1].replace(/s$/, ""))}</p>`)
@@ -3668,7 +3748,10 @@
     // the right page: the dish picked
     let right = `<p class="nc-cb-none">Pick a dish.</p>`;
     if (d && d.secret && !d.open) {
-      right = d.menu === "halloween"
+      const dEv = C.DISH[d.id] && C.DISH[d.id].event;
+      right = dEv === "christmas"
+        ? `<div class="nc-cb-detail">${QM_BIG}<h2>A Christmas recipe</h2><p>Unlock it with baubles at Santa's house, or find it behind an advent door: then it's yours for good.</p></div>`
+        : d.menu === "halloween"
         ? `<div class="nc-cb-detail">${QM_BIG}<h2>A Halloween recipe</h2><p>Unlock it with Halloween candy at the haunted house -- then it's yours for good.</p></div>`
         : `<div class="nc-cb-detail">${QM_BIG}<h2>A family secret</h2><p>Aunty keeps this one close. As your café grows, she shares more of them${d.level > v.level ? ` -- not before level ${d.level}` : ""}.</p></div>`;
     } else if (d && !d.open) {
@@ -3754,6 +3837,10 @@
         <div class="nc-dev-row"><button class="nc-btn sm${v.dev && v.dev.event ? " on" : ""}" data-dv="event" title="Halloween by the calendar, forced on, or forced off">Halloween: ${v.dev && v.dev.event ? v.dev.event : "calendar"}</button></div>
         <div class="nc-dev-row"><input class="nc-input sm" id="nc-dev-candy" type="number" min="0" value="${v.candy || 0}" aria-label="Candy"><button class="nc-btn sm" data-dv="candySet" data-from="nc-dev-candy">Set</button></div>
         <div class="nc-dev-row">${[100, 1000, 10000].map((n) => `<button class="nc-btn sm" data-dv="candy" data-n="${n}">+${num(n)}</button>`).join("")}</div></div>
+      <div class="nc-dev-sec"><h4>Events: Christmas <span>${BAUBLE} ${num(v.baubles || 0)} baubles</span></h4>
+        <div class="nc-dev-row"><button class="nc-btn sm${v.dev && v.dev.xmas ? " on" : ""}" data-dv="xmas" title="Christmas by the calendar, forced on, or forced off">Christmas: ${v.dev && v.dev.xmas ? v.dev.xmas : "calendar"}</button></div>
+        <div class="nc-dev-row"><input class="nc-input sm" id="nc-dev-baubles" type="number" min="0" value="${v.baubles || 0}" aria-label="Baubles"><button class="nc-btn sm" data-dv="baublesSet" data-from="nc-dev-baubles">Set</button>${[100, 1000].map((n) => `<button class="nc-btn sm" data-dv="baubles" data-n="${n}">+${num(n)}</button>`).join("")}</div>
+        <div class="nc-dev-row"><input class="nc-input sm" id="nc-dev-advent" type="number" min="0" max="24" value="${(v.dev && v.dev.advent) || 0}" aria-label="Advent day" title="The day the advent calendar thinks it is (0: the real date)"><button class="nc-btn sm" data-dv="adventDay" data-from="nc-dev-advent">Set the day</button><button class="nc-btn sm" data-dv="adventShut" title="Shut every door again">Shut the doors</button></div></div>
       <div class="nc-dev-sec"><h4>Cooking</h4><div class="nc-dev-row">
         <button class="nc-btn sm${on("instant")}" data-dv="instant" title="Every dish is ready the moment you cook it">Instant cooking</button>
         <button class="nc-btn sm${on("noburn")}" data-dv="noburn" title="Ready dishes wait for ever">No burning</button></div>

@@ -162,6 +162,26 @@ var CafeCore = (function () {
     { id: "ghostmeringue", menu: "halloween", secret: true, event: "halloween", candy: 55, name: "Ghost meringues", level: 1, secs: 1800, price: 8 },
     { id: "graveyardbrownie", menu: "halloween", secret: true, event: "halloween", candy: 65, name: "Graveyard brownies", level: 1, secs: 3600, price: 10 },
     { id: "cauldronstew", menu: "halloween", secret: true, event: "halloween", candy: 80, name: "Cauldron stew", level: 1, secs: 14400, price: 12 },
+    // (Q22, Cam 8 Dec 2026: Christmas and Yule, Drop 1) Christmas's dishes, unlocked with baubles at Santa's house (or an
+    // advent door), then yours for good. Times and prices in line with dishes of the same length. The stove's are on the
+    // cookbook's Christmas tab; egg nog and mulled cider at the barista counter, the prawn cocktail at the sushi bar, the
+    // four shakes at the milkshake counter (each in its own counter's book). Stand-in pictures till Sheet 58 is cut in.
+    { id: "mincepies", menu: "christmas", secret: true, event: "christmas", baubles: 30, name: "Mince pies", level: 1, secs: 300, price: 6 },
+    { id: "gingerbreadmen", menu: "christmas", secret: true, event: "christmas", baubles: 30, name: "Gingerbread men", level: 1, secs: 240, price: 6 },
+    { id: "maplepotatoes", menu: "christmas", secret: true, event: "christmas", baubles: 45, name: "Maple bacon potatoes", level: 1, secs: 1200, price: 8 },
+    { id: "pavlova", menu: "christmas", secret: true, event: "christmas", baubles: 50, name: "Pavlova", level: 1, secs: 1500, price: 9 },
+    { id: "yulelog", menu: "christmas", secret: true, event: "christmas", baubles: 55, name: "Yule log", level: 1, secs: 1800, price: 9 },
+    { id: "stickydate", menu: "christmas", secret: true, event: "christmas", baubles: 60, name: "Sticky date pudding", level: 1, secs: 2400, price: 10 },
+    { id: "xmaspudding", menu: "christmas", secret: true, event: "christmas", baubles: 70, name: "Christmas pudding", level: 1, secs: 5400, price: 12 },
+    { id: "xmasroast", menu: "christmas", secret: true, event: "christmas", baubles: 75, name: "Christmas roast", level: 1, secs: 7200, price: 13 },
+    { id: "roastturkey", menu: "christmas", secret: true, event: "christmas", baubles: 90, name: "Roast turkey with cranberry", level: 1, secs: 14400, price: 14 },
+    { id: "eggnog", menu: "coffee", secret: true, event: "christmas", baubles: 30, name: "Egg nog", level: 1, secs: 60, price: 5 },
+    { id: "mulledcider", menu: "coffee", secret: true, event: "christmas", baubles: 35, name: "Mulled cider", level: 1, secs: 90, price: 5 },
+    { id: "prawncocktail", menu: "sushi", secret: true, event: "christmas", baubles: 45, name: "Prawn cocktail", level: 1, secs: 300, price: 12 },
+    { id: "candycaneshake", menu: "shakes", secret: true, event: "christmas", baubles: 35, name: "Candy cane shake", level: 1, secs: 60, price: 6 },
+    { id: "gingerbreadshake", menu: "shakes", secret: true, event: "christmas", baubles: 35, name: "Gingerbread shake", level: 1, secs: 60, price: 6 },
+    { id: "whitexmasshake", menu: "shakes", secret: true, event: "christmas", baubles: 40, name: "White Christmas shake", level: 1, secs: 75, price: 7 },
+    { id: "puddingshake", menu: "shakes", secret: true, event: "christmas", baubles: 45, name: "Christmas pudding shake", level: 1, secs: 75, price: 7 },
     // V26 q6 (N62 Counter Sheet 1): the milkshake counter's and the sushi bar's own books -- made at the counter and
     // served on its own top. Shakes in 1-4 minutes; sushi 5-20 minutes and dearer.
     { id: "strawshake", menu: "shakes", name: "Strawberry milkshake", level: 9, secs: 60, price: 6 },
@@ -196,6 +216,7 @@ var CafeCore = (function () {
   var MENUS = [{ id: "breakfast", name: "Breakfast", pic: "pancakes" }, { id: "lunch", name: "Lunch", pic: "cheeseburger" },
                { id: "bakery", name: "Bakery & teas", pic: "berrytart" }, { id: "dinner", name: "Dinner", pic: "roastchicken" },
                { id: "aunty", name: "Aunty's secrets", pic: "bread" }, { id: "halloween", name: "Halloween", pic: "pumpkinsoup" },
+               { id: "christmas", name: "Christmas", pic: "xmasroast" },
                // V24 q9: the outdoor appliances' books, each with the appliance's picture on its tab
                { id: "bbq", name: "Barbecue grill", pic: "corncob", cooker: "bbq" }, { id: "pizza", name: "Pizza oven", pic: "margherita", cooker: "pizzaoven" },
                { id: "tandoor", name: "Tandoor", pic: "naan", cooker: "tandoor" }, { id: "spit", name: "Rotisserie spit", pic: "rotisserie", cooker: "spit" },
@@ -804,7 +825,7 @@ var CafeCore = (function () {
   function hasMixer(s) { return !!s.mixer || !!(s.sandbox && s.dev && s.dev.allPaints); }
   /** The furniture store you've put outside (its paints are sold there). */
   function furnStore(s) { return (s.decor || []).filter(function (o) { return DECO[o.id] && DECO[o.id].store; })[0] || null; }
-  var FACE = [[0, 1], [1, 0], [-1, 0], [0, -1]], EAT = 20 * 1000, DINE_TIP = 1, DINE_CHANCE = 0.6, TIP_CHANCE = 0.75;
+  var FACE = [[0, 1], [1, 0], [-1, 0], [0, -1]], EAT = 20 * 1000, DINE_TIP = 1, TIP_CHANCE = 0.75;
   function isTable(o) { return !!(THINGS[o.kind] && THINGS[o.kind].table); }
   function isSeat(o) { return !!(THINGS[o.kind] && THINGS[o.kind].seat); }
   /** A seat with no front (the stools, the floor cushions): whoever sits turns to face the table beside it. */
@@ -1222,7 +1243,7 @@ var CafeCore = (function () {
   // park bench two, a picnic table four (two each side, facing it). A place: where they sit (x, y), where they step up to
   // it (ax, ay), which way they face (as a chair's sitting turns: 0 down-left, 1 down-right, 2 up-left, 3 up-right).
   // A bench's facing by its turn: -l faces down-left (+y), -r up-left (-x) (its back to us), and the two mirrored.
-  var BENCH = { chance: 0.35, sit: 40 * 1000 };
+  var BENCH = { sit: 40 * 1000 };
   var BENCH_FACE = [[0, 1, 0], [-1, 0, 2], [1, 0, 1], [0, -1, 3]];      // [fx, fy, sitting turn] by the bench's turn
   function benchPlaces(s) {
     var out = [];
@@ -1546,17 +1567,26 @@ var CafeCore = (function () {
   // Events > Halloween (wallpapers in Build > Walls, street things in Outside). When it ends, candy left over is turned into Halloween dishes for your counters (2026-11-01).
   // In the sandbox the dev tools can switch the event on or off (s.dev.event) to try it any time.
   var EVENT = { id: "halloween", name: "Halloween", serve: 1, tipChance: 0.3, tip: [1, 3], until: "31 October" };   // (PT56, Cam: tips of 1-3, not 3-6)
+  // (Q22, 8 Dec 2026) the events that have things, by id: Halloween as it always was (EVENT, candy in s.candy) and
+  // Christmas and Yule, 1 December to Twelfth Night (q12), with baubles (q2) in s.baubles, spent at Santa's house. Each
+  // thing names its event (event: "christmas") and its price in that event's currency (candy: or baubles:).
+  var EVENTS = {
+    halloween: Object.assign({}, EVENT, { icon: "🎃", cur: "candy", one: "candy", many: "candy", house: "mansion", houseName: "the haunted house", next: "next October" }),
+    christmas: { id: "christmas", name: "Christmas and Yule", serve: 1, tipChance: 0.3, tip: [1, 3], until: "6 January", icon: "🎄", cur: "baubles", one: "bauble", many: "baubles",
+                 house: "santa", houseName: "Santa's house", next: "next December" } };
+  /** An event thing's price, in its own event's currency. */
+  function evPrice(x) { return x.candy || x.baubles || 0; }
   var EVENT_ITEMS = [].concat(
-    DISHES.filter(function (d) { return d.event; }).map(function (d) { return { id: d.id, kind: "dish", name: d.name, candy: d.candy, pic: "dish-" + d.id }; }),
-    Object.keys(THINGS).filter(function (k) { return THINGS[k].event; }).map(function (k) { return { id: k, kind: THINGS[k].machine ? "machine" : "thing", name: THINGS[k].name, candy: THINGS[k].candy, pic: THINGS[k].turns ? k + "-l" : k }; }),
-    HW_PAINTINGS.concat(HW_HANG).map(function (p) { return { id: p.id, kind: "painting", name: p.name, candy: p.candy, pic: p.pic }; }),
-    WALLPAPERS.filter(function (w) { return w.event; }).map(function (w) { return { id: w.id, kind: "wall", name: w.name + " wallpaper", candy: w.candy, pic: "wall-" + w.id + "-l" }; }),
-    GUESTS.map(function (g) { return { id: g.id, kind: "guest", name: g.name, candy: g.candy, pic: g.id + "-tl" }; }),
-    RAILS.filter(function (r) { return r.event; }).map(function (r) { return { id: r.id, kind: "rail", name: r.name, candy: r.candy, pic: "prop-rail_" + r.id + "-l" }; }),
-    DECOR.filter(function (d) { return d.event; }).map(function (d) { return { id: d.id, kind: "street", name: d.name, candy: d.candy, pic: "prop-" + d.id }; }));
+    DISHES.filter(function (d) { return d.event; }).map(function (d) { return { id: d.id, kind: "dish", name: d.name, candy: evPrice(d), ev: d.event, pic: "dish-" + d.id }; }),
+    Object.keys(THINGS).filter(function (k) { return THINGS[k].event; }).map(function (k) { return { id: k, kind: THINGS[k].machine ? "machine" : "thing", name: THINGS[k].name, candy: evPrice(THINGS[k]), ev: THINGS[k].event, pic: THINGS[k].turns ? k + "-l" : k }; }),
+    HW_PAINTINGS.concat(HW_HANG).map(function (p) { return { id: p.id, kind: "painting", name: p.name, candy: evPrice(p), ev: p.event || "halloween", pic: p.pic }; }),
+    WALLPAPERS.filter(function (w) { return w.event; }).map(function (w) { return { id: w.id, kind: "wall", name: w.name + " wallpaper", candy: evPrice(w), ev: w.event, pic: "wall-" + w.id + "-l" }; }),
+    GUESTS.map(function (g) { return { id: g.id, kind: "guest", name: g.name, candy: evPrice(g), ev: g.event || "halloween", pic: g.id + "-tl" }; }),
+    RAILS.filter(function (r) { return r.event; }).map(function (r) { return { id: r.id, kind: "rail", name: r.name, candy: evPrice(r), ev: r.event, pic: "prop-rail_" + r.id + "-l" }; }),
+    DECOR.filter(function (d) { return d.event; }).map(function (d) { return { id: d.id, kind: "street", name: d.name, candy: evPrice(d), ev: d.event, pic: "prop-" + d.id }; }));
   var EVENT_ITEM = {};
   EVENT_ITEMS.forEach(function (x) { EVENT_ITEM[x.id] = x; });
-  function devEvent(s) { return s.sandbox && s.dev && s.dev.event; }
+  function devEvent(s, id) { return s.sandbox && s.dev && (id === "christmas" ? s.dev.xmas : s.dev.event); }
   // PT56 (Cam: "broken into the events: Easter, Halloween, Christmas, Thanks Giving, Midsummer, Ramadan, Chinese New
   // Year, New Years Eve"): the year's events, in calendar order, each with when it runs (local time). Halloween is the
   // one with things so far; the rest show in the events book as coming. Chinese New Year and Ramadan follow the moon:
@@ -1582,7 +1612,8 @@ var CafeCore = (function () {
       runs: function (y) { return [y - 1, y, y + 1].map(function (z) { return [calDay(z, 9, 10), calDay(z, 9, 31)]; }); } },
     { id: "thanksgiving", name: "Thanksgiving", icon: "🦃", says: "A harvest table: roast turkey, pies and plenty.",
       runs: function (y) { return [y - 1, y, y + 1].map(function (z) { var n1 = calDay(z, 10, 1), th = plus(n1, (11 - n1.getDay()) % 7 + 21); return [calDay(z, 10, 11), plus(th, 3)]; }); } },
-    { id: "christmas", name: "Christmas", icon: "🎄", says: "Trees, lights, mince pies and something warm to drink.", runs: function (y) { return [y - 1, y, y + 1].map(function (z) { return [calDay(z, 11, 1), calDay(z, 11, 26)]; }); } },
+    { id: "christmas", name: "Christmas and Yule", icon: "🎄", says: "An advent door every day, baubles for every dish, and Santa's house's things to unlock with them: Christmas, then Yule, then New Year, to Twelfth Night.", ready: true,
+      runs: function (y) { return [y - 1, y, y + 1].map(function (z) { return [calDay(z, 11, 1), calDay(z + 1, 0, 6)]; }); } },
     { id: "newyearseve", name: "New Year's Eve", icon: "🎆", says: "Fireworks at midnight and a toast to the year.", runs: function (y) { return [y - 1, y, y + 1].map(function (z) { return [calDay(z, 11, 27), calDay(z + 1, 0, 2)]; }); } }];
   /** Each event: on now, or when it next runs ({from, to} as times; the last day runs to its midnight). */
   function calendar(s, now) {
@@ -1590,13 +1621,22 @@ var CafeCore = (function () {
     return CALENDAR.map(function (ev) {
       var runs = ev.runs(y).map(function (r) { return [r[0].getTime(), plus(r[1], 1).getTime() - 1]; }).sort(function (a, b) { return a[0] - b[0]; });
       var cur = runs.filter(function (r) { return r[0] <= now && now <= r[1]; })[0], next = runs.filter(function (r) { return r[0] > now; })[0];
-      var on = ev.id === EVENT.id ? eventOn(s, now) : !!cur, at = cur || next || null;
+      var on = EVENTS[ev.id] ? eventOn(s, now, ev.id) : !!cur, at = cur || next || null;
       return { id: ev.id, name: ev.name, icon: ev.icon, says: ev.says, ready: !!ev.ready, on: on, from: at ? at[0] : null, to: at ? at[1] : null };
     });
   }
 
-  /** Candy can be earned and spent: 10 to 31 October (local time; Cam, 2026-11-01). */
-  function eventOn(s, now) { var f = devEvent(s); if (f) return f === "on"; var d = new Date(now); return d.getMonth() === 9 && d.getDate() >= 10; }
+  /** Whether an event is on (Halloween when no id is given): candy 10 to 31 October (local time; Cam, 2026-11-01);
+      Christmas and Yule 1 December to 6 January (Q22 q12). The sandbox's dev tools can force either. */
+  function eventOn(s, now, id) {
+    id = id || "halloween";
+    var f = devEvent(s, id); if (f) return f === "on";
+    var d = new Date(now), m = d.getMonth(), dd = d.getDate();
+    if (id === "christmas") return m === 11 || (m === 0 && dd <= 6);
+    return id === "halloween" && m === 9 && dd >= 10;
+  }
+  /** The events on now (their EVENTS entries). */
+  function eventsOn(s, now) { return Object.keys(EVENTS).filter(function (id) { return eventOn(s, now, id); }).map(function (id) { return EVENTS[id]; }); }
   /** The haunted house can be put up: while the event is on, 10 to 31 October. */
   function mansionTime(s, now) { return eventOn(s, now); }
   // (Cam, 2026-11-01: "When halloween event ends, a pop up appears with the tarot reader ... the game then removes the
@@ -1627,6 +1667,81 @@ var CafeCore = (function () {
       gains: lots.map(function (o) { return { kind: "food", id: o.dish, n: o.n }; }) });
     s.candy = 0;
     unpackFood(s, now);
+  }
+  // ---- the advent calendar (Q22, Cam 8 Dec 2026: Christmas Drop 1) ------------------------------------------------
+  // 24 doors, one a day from 1 December. A door opens from its day until Christmas is over (6 January, q3 and q12), so a
+  // player who starts on the 12th opens twelve in a row: nobody loses a gift to a late start. Coins scale with your
+  // level as Aunty's box does (the figures are for level 20). A thing that isn't painted yet (the trees, the wreath, the
+  // fairy lights, the snowman, the Yule hearth, Santa's visit) is yours for good at once and waits in s.owed, going into
+  // your storage the day it's in the game. Every door goes in the diary. s.advent = {year, open: [n...], seen: day}.
+  var ADVENT = [
+    null,
+    [{ kind: "baubles", n: 25 }], [{ kind: "coins", n: 500 }], [{ kind: "thing", id: "xmastree_s", name: "A small Christmas tree" }], [{ kind: "potion", id: "chef", n: 1 }],
+    [{ kind: "baubles", n: 30 }], [{ kind: "recipe", id: "mincepies" }], [{ kind: "thing", id: "xmas_wreath", name: "A wreath for the wall" }], [{ kind: "coins", n: 800 }],
+    [{ kind: "baubles", n: 35 }], [{ kind: "potion", id: "mastery", n: 1 }], [{ kind: "thing", id: "xmas_presents", name: "A pile of presents" }], [{ kind: "coins", n: 1000 }],
+    [{ kind: "recipe", id: "gingerbreadmen" }], [{ kind: "baubles", n: 40 }], [{ kind: "potion", id: "golden", n: 1 }], [{ kind: "thing", id: "xmas_fairylights", name: "Fairy lights" }],
+    [{ kind: "coins", n: 1500 }], [{ kind: "baubles", n: 50 }], [{ kind: "potion", id: "crowd", n: 1 }], [{ kind: "thing", id: "xmas_snowman", name: "A snowman for outside" }],
+    [{ kind: "recipe", id: "mulledcider" }, { kind: "thing", id: "yulehearth", name: "The Yule log hearth" }], [{ kind: "baubles", n: 60 }], [{ kind: "coins", n: 2000 }],
+    [{ kind: "thing", id: "xmastree_l", name: "A tall Christmas tree" }, { kind: "baubles", n: 150 }, { kind: "guest", id: "santaclaus", name: "A visit from Santa" }]];
+  /** The season's year (December's: early January still counts as last year's Christmas). */
+  function adventYear(now) { var d = new Date(now); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); }
+  /** The last door that's open to you today: 0 before 1 December (or with Christmas off), the date through December
+      (24 from Christmas Eve on, into January). The sandbox can set the day (s.dev.advent). */
+  function adventDay(s, now) {
+    if (!eventOn(s, now, "christmas")) return 0;
+    if (s.sandbox && s.dev && s.dev.advent) return Math.max(1, Math.min(24, s.dev.advent | 0));
+    var d = new Date(now);
+    return d.getMonth() === 11 ? Math.min(24, d.getDate()) : d.getMonth() === 0 ? 24 : 0;
+  }
+  function adventOf(s, now) {
+    var y = adventYear(now);
+    if (!s.advent || s.advent.year !== y) s.advent = { year: y, open: [], seen: "" };
+    return s.advent;
+  }
+  /** A door's gifts as they land: coins scaled to the level, the rest as written. */
+  function adventGifts(s, n) {
+    var lv = levelOf(s.xp);
+    return ADVENT[n].map(function (g) {
+      if (g.kind === "coins") return { kind: "coins", n: Math.max(50, Math.round(g.n * (30 + 12 * lv) / (30 + 12 * 20) / 50) * 50) };
+      return Object.assign({}, g);
+    });
+  }
+  /** Things owed by a door, into storage once they're in the game (s.owed: id -> how many). */
+  function payOwed(s) {
+    Object.keys(s.owed || {}).forEach(function (id) {
+      var n = s.owed[id];
+      if (THINGS[id]) s.ware[id] = (s.ware[id] || 0) + n;
+      else if (DECO[id]) s.dware[id] = (s.dware[id] || 0) + n;
+      else if (PAINTING[id]) s.pware[id] = (s.pware[id] || 0) + n;
+      else return;
+      delete s.owed[id];
+    });
+  }
+  function openAdvent(s, now, n) {
+    var a = adventOf(s, now), gifts = adventGifts(s, n);
+    gifts.forEach(function (g) {
+      if (g.kind === "coins") s.coins += g.n;
+      if (g.kind === "baubles") s.baubles = (s.baubles || 0) + g.n;
+      if (g.kind === "potion") s.inv[g.id] = (s.inv[g.id] || 0) + g.n;
+      if (g.kind === "recipe") { if (s.secrets.indexOf(g.id) < 0) s.secrets.push(g.id); if (s.eventGot.indexOf(g.id) < 0) s.eventGot.push(g.id); }
+      if (g.kind === "thing") { if (s.eventGot.indexOf(g.id) < 0) s.eventGot.push(g.id); s.owed = s.owed || {}; s.owed[g.id] = (s.owed[g.id] || 0) + 1; }
+      if (g.kind === "guest" && s.eventGot.indexOf(g.id) < 0) s.eventGot.push(g.id);
+    });
+    payOwed(s);
+    a.open.push(n);
+    diary(s, now, { kind: "advent", who: "advent", icon: "🎄", title: "Advent door " + n, says: n === 24 ? "The big one, for Christmas Eve." : n === 21 ? "Yule, the longest night: the sun comes back from here." : "Behind door " + n + ":",
+      gains: gifts.map(function (g) { return g.kind === "thing" || g.kind === "guest" ? { kind: "text", text: g.name + (THINGS[g.id] || DECO[g.id] || PAINTING[g.id] ? "" : g.kind === "guest" ? " (Santa comes to the café once he's painted)" : " (it'll be in your storage as soon as it's painted)") }
+        : g.kind === "baubles" ? { kind: "text", text: g.n + " baubles" } : g; }) });
+    return gifts;
+  }
+  /** The calendar for the page: which day it is, and each door (open, ready to open, or still to come). */
+  function adventView(s, now) {
+    var day = adventDay(s, now);
+    if (!day) return null;
+    var a = s.advent && s.advent.year === adventYear(now) ? s.advent : { open: [], seen: "" };
+    return { day: day, seen: a.seen === dayOf(now), shut: ADVENT.slice(1, day + 1).filter(function (x, i) { return a.open.indexOf(i + 1) < 0; }).length,
+      doors: ADVENT.slice(1).map(function (g, i) { var n = i + 1, open = a.open.indexOf(n) >= 0;
+        return { n: n, open: open, ready: !open && n <= day, gifts: open ? adventGifts(s, n).map(function (x) { return x.kind === "thing" || x.kind === "guest" ? { kind: "text", text: x.name } : x; }) : null }; }) };
   }
   // ---- the event houses as businesses (Cam, 2026-11-01: "The haunted house ... Purchase for 650000 (this will open it
   // to public, so characters will walk through the webbed arch up and into the building where they dissappear, it
@@ -1661,11 +1776,12 @@ var CafeCore = (function () {
   function houseTime(s, ev, now) {
     if (ev === EVENT.id) return mansionTime(s, now);
     if (s.sandbox) return true;
+    if (EVENTS[ev]) return eventOn(s, now, ev);
     var c = calendar(s, now).filter(function (e) { return e.id === ev; })[0];
     return !!(c && c.on);
   }
   /** V25 q1: every Halloween thing in the catalogue unlocked -- the candy store opens. */
-  function catalogueDone(s) { return EVENT_ITEMS.every(function (x) { return (s.eventGot || []).indexOf(x.id) >= 0; }); }
+  function catalogueDone(s) { return EVENT_ITEMS.every(function (x) { return x.ev !== "halloween" || (s.eventGot || []).indexOf(x.id) >= 0; }); }
   /** The lucky dip: a paint you haven't got, else a secret recipe Aunty hasn't sent, else a painting for the wall. */
   function luckyDip(s) {
     var paints = PAINTS.filter(function (p) { return !hasPaint(s, p.id); });
@@ -1693,7 +1809,7 @@ var CafeCore = (function () {
   function eventGot(s, x) { return !x || !x.event || (s.eventGot || []).indexOf(x.id) >= 0; }
   /** Candy left on a table by someone getting up -- by the customer's number, not the café's dice, so the rest of the
       day plays out the same. */
-  function tipCandy(c) { var h = ((c.id | 0) * 2654435761) % 1000; return h < EVENT.tipChance * 1000 ? EVENT.tip[0] + h % (EVENT.tip[1] - EVENT.tip[0] + 1) : 0; }
+  function tipCandy(c, E) { E = E || EVENT; var h = ((c.id | 0) * 2654435761) % 1000; return h < E.tipChance * 1000 ? E.tip[0] + h % (E.tip[1] - E.tip[0] + 1) : 0; }
   // the ground: the roads' bands (with their kerbs), the lines people walk along, and how far out you can build
   var ROADS = [-3.72, -1.2], WALKS = [-0.6, -4.32], REACH = [-24, 52];   // (PT46: as far as you can see when zoomed out; V23: past a 30x30 café)
   function onRoad(x, y) { return (x > ROADS[0] && x < ROADS[1]) || (y > ROADS[0] && y < ROADS[1]); }
@@ -1739,6 +1855,8 @@ var CafeCore = (function () {
     // from the list; the page draws it sunk, with a shaded bank). The Level ("level") rubs out the dug ground and any
     // water on it, leaving the rest.
     { id: "water", name: "Lake water", level: 3, water: true }, { id: "deepwater", name: "Deep water", level: 6, water: true },
+    // (Q22 q8, 8 Dec 2026) a snow ground to paint where you like: nothing turns snowy by itself (it's summer here in December)
+    { id: "snow", name: "Snow", level: 1 },
     { id: "dug", name: "Dug ground", level: 1, tool: true }];
   var TERRAIN = {}; TERRAINS.forEach(function (t) { TERRAIN[t.id] = t; });
   var TERRAIN_MAX = 6000;
@@ -1960,6 +2078,8 @@ var CafeCore = (function () {
     s.secrets = Array.isArray(s.secrets) ? s.secrets : [];                 // Aunty's secret recipes she's sent (and Halloween's)
     s.eventGot = Array.isArray(s.eventGot) ? s.eventGot : [];              // event things unlocked with candy, for good
     if (typeof s.candy !== "number") s.candy = 0;
+    if (typeof s.baubles !== "number") s.baubles = 0;                     // (Q22: Christmas's currency)
+    s.owed = s.owed && typeof s.owed === "object" ? s.owed : {};           // advent gifts waiting to be painted (paid below)
     s.pantry = s.pantry && typeof s.pantry === "object" ? s.pantry : {};   // the field's harvest (crop -> how many)
     s.field = Array.isArray(s.field) ? s.field : [];                       // the plots you have, each {crop, at} or {}
     s.seeds = s.seeds && typeof s.seeds === "object" ? s.seeds : {};     // seed packets you were given (crop -> how many)
@@ -1983,6 +2103,7 @@ var CafeCore = (function () {
       if (isShelf(it)) { if (!Array.isArray(it.plates)) it.plates = []; while (it.plates.length < THINGS[it.kind].slots) it.plates.push({ dish: null, n: 0 }); }
     });
     s.dware = s.dware || {};
+    payOwed(s);                                                           // (an advent gift that's been painted since)
     // the NeuroVale log (2026-10-25): what's been won from the carts -- keepsakes had before it count
     if (!Array.isArray(s.vale)) { s.vale = []; DECOR.filter(function (d) { return d.vale; }).forEach(function (d) { if ((s.dware[d.id] || 0) > 0 || (s.decor || []).some(function (o) { return o.id === d.id; })) s.vale.push(d.id); }); }
     // (2026-10-25) the pantry is a cupboard you place: every café gets one, waiting in storage
@@ -2316,30 +2437,33 @@ var CafeCore = (function () {
     var si = streetRoute(s, ends[0]), so = streetRoute(s, ends[1]).reverse();
     var inW = lengthOf(si) + 0.5 + (a.length - 1), outW = (o.length - 1) + 0.5 + lengthOf(so);
     var t1 = at + Math.round((inW / WALK + 0.6) * SEC), t2 = t1 + Math.round(((b.length - 1) / WALK + 0.8) * SEC), t3 = t2 + Math.round((outW / WALK) * SEC);
-    // some sit down to eat: a free seat they can reach, then out from there
+    // (8 Dec 2026, Cam: "customers fill all the seats inside the cafe and only when there is no seat left on the
+    // premsis they will grab take away meals. This will make the cafe feel alive"): everyone sits in while there's a
+    // free seat they can reach -- inside first, starting from a seat picked at random so the room fills all over, not
+    // table by table -- then a free bench or picnic table outside; take away only when every seat is taken
     var sit = null, spot = 0, sitAt = 0, up = 0, sp = null;
-    if (rnd(s) < DINE_CHANCE) {
+    {
       var taken = {};
       s.customers.forEach(function (c2) { if (c2.seat) taken[c2.seat + ":" + (c2.sp || 0)] = 1; });
-      seats(s).some(function (ch) {
-        for (var n = 0; n < places(ch); n++) {
-          if (taken[ch.uid + ":" + n]) continue;
-          var at2 = cells(ch)[n], go = path(s, ts, at2), back = path(s, at2, e);
-          if (!go || !back) {
-            // (Cam, 2026-10-24: "they interact with a table and ... auto sit into a vacant seat. This way they dont need
-            // to be able to reach every seat at the table") -- walk up to the table, then slip into the seat; out the same way
-            var tc = tableCell(s, ch), toT = tc && path(s, ts, tc), fromT = tc && path(s, tc, e);
-            if (!toT || !fromT) continue;
-            // the slip in is one step from beside the table (or over its tile), never through a half wall
-            var by = toT[toT.length - 2], off = fromT[1];
-            if (by && slipOk(s, by, at2) && off && slipOk(s, at2, off)) { go = toT.slice(0, -1).concat([at2]); back = [at2].concat(fromT.slice(1)); }
-            else if (slipOk(s, tc, at2)) { go = toT.concat([at2]); back = [at2].concat(fromT); }
-            else continue;
-          }
-          sit = ch; spot = n; sp = go; o = back;
-          return true;
+      var free_in = [];
+      seats(s).forEach(function (ch) { for (var n = 0; n < places(ch); n++) if (!taken[ch.uid + ":" + n]) free_in.push([ch, n]); });
+      var from = free_in.length ? Math.floor(rnd(s) * free_in.length) : 0;
+      free_in.slice(from).concat(free_in.slice(0, from)).some(function (fp) {
+        var ch = fp[0], n = fp[1];
+        var at2 = cells(ch)[n], go = path(s, ts, at2), back = path(s, at2, e);
+        if (!go || !back) {
+          // (Cam, 2026-10-24: "they interact with a table and ... auto sit into a vacant seat. This way they dont need
+          // to be able to reach every seat at the table") -- walk up to the table, then slip into the seat; out the same way
+          var tc = tableCell(s, ch), toT = tc && path(s, ts, tc), fromT = tc && path(s, tc, e);
+          if (!toT || !fromT) return false;
+          // the slip in is one step from beside the table (or over its tile), never through a half wall
+          var by = toT[toT.length - 2], off = fromT[1];
+          if (by && slipOk(s, by, at2) && off && slipOk(s, at2, off)) { go = toT.slice(0, -1).concat([at2]); back = [at2].concat(fromT.slice(1)); }
+          else if (slipOk(s, tc, at2)) { go = toT.concat([at2]); back = [at2].concat(fromT); }
+          else return false;
         }
-        return false;
+        sit = ch; spot = n; sp = go; o = back;
+        return true;
       });
       if (sit) {
         sitAt = t2 + Math.round(((sp.length - 1) / WALK) * SEC); up = sitAt + EAT;
@@ -2347,10 +2471,10 @@ var CafeCore = (function () {
         t3 = up + Math.round((outW / WALK) * SEC);
       }
     }
-    // takeaway (not sitting in): sometimes out to a free bench or picnic table outside to eat it, then off
+    // no seat inside: out to a free bench or picnic table to eat it, then off (take away only when they're full too)
     var bench = null, bsit = 0, bup = 0, bo = null, bin = null;
     var places_out = !sit && (s.decor || []).some(function (o2) { return o2.id === "bench" || o2.id === "picnic"; });   // (no bench, no dice: the rest plays out as it did)
-    if (places_out && rnd(s) < BENCH.chance) {
+    if (places_out) {
       var busy = {};
       s.customers.forEach(function (c2) { if (c2.bench) busy[c2.bench.key] = 1; });
       var free = benchPlaces(s).filter(function (b) { return !busy[b.key]; });
@@ -2463,7 +2587,7 @@ var CafeCore = (function () {
           c.tipped = true;
           var seatIt = byUid(s, c.seat), tb = seatIt && seatFor(s, seatIt);
           if (!c.none && tb && rnd(s) < TIP_CHANCE) tb.tip = (tb.tip || 0) + ((THINGS[seatIt.kind].tip || DINE_TIP) + (patioDay(s, tb, t) ? PATIO_TIP : 0)) * (boostOn(s, "golden", t) ? 2 : 1);
-          if (!c.none && tb && eventOn(s, t) && tipCandy(c)) tb.candy = (tb.candy || 0) + tipCandy(c);    // (Halloween)
+          if (!c.none && tb) eventsOn(s, t).forEach(function (E) { var tcn = tipCandy(c, E); if (tcn) tb[E.cur] = (tb[E.cur] || 0) + tcn; });   // (candy, baubles)
           // V22: on the way out, a coin or two in the jukebox or the piano
           machines(s).forEach(function (m) { var M = MACHINES[m.kind]; if (M.sit && !c.none && !dryAt(s, m, t) && rnd(s) < M.sit) m.coins = Math.min(MACHINE_MAX, (m.coins || 0) + M.coin); });
           break;
@@ -3048,6 +3172,17 @@ var CafeCore = (function () {
       ev.push({ kind: "aunty", say: bx.say, sign: AUNTY.sign, gifts: bx.gifts, first: s.aunty.count === 1 });
       return done("Aunty's box, opened.");
     }
+    if (action === "advent") {                                      // {n}: open an advent door (Q22, Christmas)
+      var an = opts.n | 0, aday = adventDay(s, now);
+      if (!aday) return no(s, "The advent calendar opens on 1 December.");
+      if (an < 1 || an > 24) return no(s, "There's no such door.");
+      if (an > aday) return no(s, "Door " + an + " opens on " + an + " December.");
+      if (adventOf(s, now).open.indexOf(an) >= 0) return no(s, "Door " + an + " is open already.");
+      var agifts = openAdvent(s, now, an);
+      ev.push({ kind: "advent", n: an, gifts: agifts });
+      return done("Door " + an + ", opened.");
+    }
+    if (action === "adventSeen") { if (adventDay(s, now)) adventOf(s, now).seen = dayOf(now); return done(""); }   // (it opened by itself today)
     if (action === "skipTutorial") { if (s.tut == null) return no(s, "There's no tutorial on."); finishTutorial(s, ev); return done("Tutorial skipped."); }
 
     if (action === "cook") {
@@ -3057,7 +3192,7 @@ var CafeCore = (function () {
       // V24 q8: an outdoor dish only on its appliance, and an appliance cooks only its own book
       if (cookerOf(d) !== st.kind) return no(s, cookerOf(d) === "stove" ? d.name + " is cooked on a stove, inside." : THINGS[cookerOf(d)].bar ? d.name + " is made at the " + THINGS[cookerOf(d)].name.toLowerCase() + "." : d.name + " is cooked on the " + THINGS[cookerOf(d)].name.toLowerCase() + ", out on the patio.");
       if (stoveOf(st, now).status !== "free") return no(s, "That stove's busy.");
-      if (!canCook(s, d, lv)) return no(s, d.event ? d.name + " is unlocked with Halloween candy at the haunted house." : d.secret ? d.name + " is one of Aunty's secret recipes -- she hasn't sent it to you yet." : d.name + " comes at level " + d.level + ".");
+      if (!canCook(s, d, lv)) return no(s, d.event ? d.name + " is unlocked with " + EVENTS[d.event].name + " " + EVENTS[d.event].many + " at " + EVENTS[d.event].houseName + "." : d.secret ? d.name + " is one of Aunty's secret recipes -- she hasn't sent it to you yet." : d.name + " comes at level " + d.level + ".");
       if (s.tut != null && s.tut < TUTORIAL.length && d.id !== "pancakes") return no(s, "Start with the pancakes.");
       var cost = d.cost, fromField = opts.field !== false && hasAll(s, d);
       // the field (2026-10-22): every ingredient in the pantry -- they're used, the dish costs nothing, its servings sell for more
@@ -3106,7 +3241,7 @@ var CafeCore = (function () {
       if (sv.selfclean || isBar(sv)) { addXp(s, CLEAN_XP, ev); ev.push({ kind: "xp", n: CLEAN_XP, uid: sv.uid }); }
       // PT50 (Cam, over V21 q1): XP comes from SERVING the dish again, and a little from cleaning the stove after it
       addXp(s, dd.xp, ev); ev.push({ kind: "xp", n: dd.xp, uid: sv.uid });
-      if (eventOn(s, now)) { s.candy += EVENT.serve; ev.push({ kind: "candy", n: EVENT.serve, uid: sv.uid }); }   // (Halloween)
+      eventsOn(s, now).forEach(function (E) { s[E.cur] = (s[E.cur] || 0) + E.serve; ev.push({ kind: E.cur === "candy" ? "candy" : "baubles", n: E.serve, uid: sv.uid }); });   // (Halloween's candy, Christmas's baubles)
       if (s.next == null) s.next = now + 2 * SEC;
       if (toCart) { ev.push({ kind: "tocart", msg: toCart, uid: sv.uid }); var fin = finishCart(s, ev); return done(fin ? toCart + " " + fin : toCart); }
       return done(made + " servings of " + dd.name.toLowerCase() + (cold ? " in the fridge, under the counter." : ownTop(sv) ? " on the " + THINGS[sv.kind].name.toLowerCase() + "." : onShelf ? " on the " + THINGS[onShelf.kind].name.toLowerCase() + "." : " on the counter."));
@@ -3210,23 +3345,25 @@ var CafeCore = (function () {
       return done("A " + cs2.name.toLowerCase() + " -- it's in your Bag.");
     }
     if (action === "candyBuy") {                                    // {id}: unlock a Halloween thing for good, with candy
-      var ex = EVENT_ITEM[opts.id];
-      if (!ex) return no(s, "There's no such thing at the mansion.");
-      if (!hasMansion(s)) return no(s, "Build the haunted house first (Build > Buildings, in October).");
-      if (!eventOn(s, now)) return no(s, "The haunted house is closed till next October.");
+      var ex = EVENT_ITEM[opts.id], EX = ex && EVENTS[ex.ev];
+      if (!ex || !EX) return no(s, "There's no such thing at the mansion.");
+      if (EX.id === "halloween" && !hasMansion(s)) return no(s, "Build the haunted house first (Build > Buildings, in October).");
+      if (EX.id !== "halloween" && !(s.decor || []).some(function (o) { return o.id === EX.house; })) return no(s, "Build " + EX.houseName + " first (Build > Buildings, while " + EX.name + " is on).");
+      if (!eventOn(s, now, EX.id)) return no(s, EX.houseName.charAt(0).toUpperCase() + EX.houseName.slice(1) + " is closed till " + EX.next + ".");
       if (s.eventGot.indexOf(ex.id) >= 0) return no(s, ex.name + " is yours already.");
-      if (s.candy < ex.candy) return no(s, ex.name + " takes " + ex.candy + " candy; you have " + s.candy + ".");
-      s.candy -= ex.candy; s.eventGot.push(ex.id);
+      if ((s[EX.cur] || 0) < ex.candy) return no(s, ex.name + " takes " + ex.candy + " " + EX.many + "; you have " + (s[EX.cur] || 0) + ".");
+      s[EX.cur] -= ex.candy; s.eventGot.push(ex.id);
       if (ex.kind === "dish" && s.secrets.indexOf(ex.id) < 0) s.secrets.push(ex.id);
       ev.push({ kind: "unlock", id: ex.id });
-      return done(ex.name + " is yours for good -- " + (ex.kind === "dish" ? "it's in the cookbook's Halloween tab." : ex.kind === "wall" ? "it's in Build > Walls." : ex.kind === "rail" ? "buy it at the furniture store's Half walls page." : ex.kind === "guest" ? "look out for them at dusk and after dark." : ex.kind === "street" ? "it's in Buy > Outside." : "it's in Buy > Events > Halloween."));
+      return done(ex.name + " is yours for good -- " + (ex.kind === "dish" ? (ex.ev === "christmas" && DISH[ex.id].menu !== "christmas" ? "it's in the " + (MENUS.filter(function (m) { return m.id === DISH[ex.id].menu; })[0] || { name: "counter" }).name.toLowerCase() + "'s book." : "it's in the cookbook's " + (ex.ev === "christmas" ? "Christmas" : "Halloween") + " tab.") : ex.kind === "wall" ? "it's in Build > Walls." : ex.kind === "rail" ? "buy it at the furniture store's Half walls page." : ex.kind === "guest" ? "look out for them at dusk and after dark." : ex.kind === "street" ? "it's in Buy > Outside." : "it's in Buy > Events > Halloween."));
     }
     if (action === "tip") {                                         // N42: the coins a sitter left on a table
       var tt = byUid(s, opts.uid);
-      if (!tt || (!tt.tip && !tt.candy)) return no(s, "No tip on that table.");
-      var tn = tt.tip || 0, tc = tt.candy || 0;
+      if (!tt || (!tt.tip && !tt.candy && !tt.baubles)) return no(s, "No tip on that table.");
+      var tn = tt.tip || 0, tc = tt.candy || 0, tbb = tt.baubles || 0;
       s.coins += tn; s.stats.tips = (s.stats.tips || 0) + tn; delete tt.tip;
       if (tc) { s.candy += tc; delete tt.candy; ev.push({ kind: "candy", n: tc, uid: tt.uid }); }
+      if (tbb) { s.baubles = (s.baubles || 0) + tbb; delete tt.baubles; ev.push({ kind: "baubles", n: tbb, uid: tt.uid }); }
       if (tn) ev.push({ kind: "tip", n: tn, uid: tt.uid });
       return done("");
     }
@@ -3494,6 +3631,11 @@ var CafeCore = (function () {
         if (s.patio && s.patio.door >= z) s.patio.door = z - 1;
         setSize(s, z); clearDecor(s); clearPatio(s); return done("The café is " + z + "x" + z + "."); }
       if (op === "event") { s.dev.event = s.dev.event === "on" ? "off" : s.dev.event === "off" ? "" : "on"; return done(s.dev.event ? "Halloween " + s.dev.event + " (dev)." : "Halloween by the calendar."); }
+      if (op === "xmas") { s.dev.xmas = s.dev.xmas === "on" ? "off" : s.dev.xmas === "off" ? "" : "on"; return done(s.dev.xmas ? "Christmas " + s.dev.xmas + " (dev)." : "Christmas by the calendar."); }
+      if (op === "baubles") { s.baubles = Math.max(0, (s.baubles || 0) + nv); return done(""); }
+      if (op === "baublesSet") { s.baubles = Math.max(0, Math.round(nv)); return done(""); }
+      if (op === "adventDay") { s.dev.advent = nv > 0 ? Math.min(24, Math.round(nv)) : 0; return done(s.dev.advent ? "The advent calendar thinks it's " + s.dev.advent + " December (dev)." : "The advent calendar goes by the date."); }
+      if (op === "adventShut") { s.advent = null; return done("Every advent door shut again (dev)."); }
       if (op === "candy") { s.candy = Math.max(0, s.candy + nv); return done(""); }
       if (op === "candySet") { s.candy = Math.max(0, Math.round(nv)); return done(""); }
       if (op === "instant" || op === "noburn" || op === "busy" || op === "rush") { s.dev[op] = !s.dev[op]; return done(""); }
@@ -4112,6 +4254,7 @@ var CafeCore = (function () {
         if (isShelf(it)) o.plates = it.plates.map(function (pl) { return { dish: pl.dish && pl.n > 0 ? DISH[pl.dish] : null, n: pl.n || 0 }; });
         if (it.tip) o.tip = it.tip;
         if (it.candy) o.candy = it.candy;
+        if (it.baubles) o.baubles = it.baubles;
         if (it.kind === "buffet") o.plates = it.plates.map(function (pl) { return { dish: pl.dish ? DISH[pl.dish] : null, n: pl.n || 0 }; });
         o.cells = cells(it);
         return o;
@@ -4152,8 +4295,15 @@ var CafeCore = (function () {
       haunts: Object.keys(HAUNT).map(function (id) { var H = HAUNT[id], h = s.haunts[id]; return { id: id, name: DECO[id].name, price: H.price, fee: H.fee, gap: H.gap, from: H.from, to: H.to,
         bought: !!h, placed: (s.decor || []).some(function (o) { return o.id === id; }), on: hauntOn(s, id, now), hours: hauntHours(id, now), visitors: h ? h.visitors : 0, earned: h ? h.earned : 0 }; }),
       feast: s.feast && !s.feast.seen ? { year: s.feast.year, candy: s.feast.candy, dishes: s.feast.dishes.map(function (o) { return { id: o.dish, name: DISH[o.dish].name, n: o.n }; }) } : null,
-      candy: s.candy, calendar: calendar(s, now), event: { id: EVENT.id, name: EVENT.name, on: eventOn(s, now), build: mansionTime(s, now), until: EVENT.until, mansion: hasMansion(s),
-        items: EVENT_ITEMS.map(function (x) { return Object.assign({}, x, { got: s.eventGot.indexOf(x.id) >= 0 }); }),
+      candy: s.candy, baubles: s.baubles || 0, advent: adventView(s, now),
+      // (Q22) each event with things: on or not, its currency, its house, what's in its catalogue and what's yours
+      events: Object.keys(EVENTS).reduce(function (m, id) { var E = EVENTS[id];
+        m[id] = { id: id, name: E.name, icon: E.icon, cur: E.cur, one: E.one, many: E.many, have: s[E.cur] || 0, on: eventOn(s, now, id), until: E.until, next: E.next, house: E.house, houseName: E.houseName,
+          built: (s.decor || []).some(function (o) { return o.id === E.house; }), build: houseTime(s, id, now),
+          items: EVENT_ITEMS.filter(function (x) { return x.ev === id; }).map(function (x) { return Object.assign({}, x, { got: s.eventGot.indexOf(x.id) >= 0 }); }) };
+        return m; }, {}),
+      calendar: calendar(s, now), event: { id: EVENT.id, name: EVENT.name, on: eventOn(s, now), build: mansionTime(s, now), until: EVENT.until, mansion: hasMansion(s),
+        items: EVENT_ITEMS.filter(function (x) { return x.ev === "halloween"; }).map(function (x) { return Object.assign({}, x, { got: s.eventGot.indexOf(x.id) >= 0 }); }),
         paintings: HW_PAINTINGS.concat(HW_HANG).map(function (p) { return { id: p.id, name: p.name, level: 1, price: p.price, pic: p.pic, open: s.eventGot.indexOf(p.id) >= 0, stored: s.pware[p.id] || 0, candy: p.candy }; }) },
       hangPhoto: s.hangPhoto, hangTint: s.hangTint, hangCard: s.hangCard, major: MAJOR,
       candyStore: catalogueDone(s) ? CANDY_STORE : null, boost: s.boost || {}, frameShop: PHOTO_FRAMES.concat(HW_HANG.filter(function (p) { return p.photo && eventGot(s, p); })).map(function (p) { return { id: p.id, name: p.name, price: p.price, pic: p.pic, round: !!p.round, portrait: !!p.portrait, stored: s.pware[p.id] || 0, event: p.event || null }; }),   // (2026-10-26, Cam: an event's frames you've unlocked are photo frames too)
@@ -4178,6 +4328,7 @@ var CafeCore = (function () {
   }
 
   return {
+    EVENTS: EVENTS, eventsOn: eventsOn, ADVENT: ADVENT, adventDay: adventDay, adventGifts: adventGifts,
     empty: empty, fresh: fresh, sandbox: sandbox, popularity: popularity, WALLPAPERS: WALLPAPERS, COUNTER_STYLES: COUNTER_STYLES, isSeat: isSeat, isTable: isTable, places: places, VEND_: null, FLOORS: FLOORS, FLOOR: FLOOR, FACE: FACE, seats: seats, seatTable: seatTable, tableCell: tableCell, inside: inside, inPatio: inPatio, cafeW: cafeW, walled: walled, RAILS: RAILS, RAIL: RAIL, PATIOS: PATIOS, nextPatio: nextPatio, PATIO_TIP: PATIO_TIP, setSize: setSize, areaPick: areaPick, areaSays: areaSays, VEND: VEND, VENDS: VENDS, REFILL: REFILL, CARTS: CARTS, CINEMA: CINEMA, STALL_MAX: STALL_MAX, BARS: BARS, VENDINGS: VENDINGS, isBar: isBar, ownTop: ownTop, isShelf: isShelf, shelfTakes: shelfTakes, isVend: isVend, machines: machines, food: food, refills: refills, refillCut: refillCut, EAT: EAT, DINE_TIP: DINE_TIP, TIP_CHANCE: TIP_CHANCE, CLEAN_XP: CLEAN_XP, COUNTERS: COUNTERS, MENUS: MENUS, POTIONS: POTIONS, KITS: KITS, HAPPENINGS: HAPPENINGS, HAPPENING: HAPPENING, HAPPEN: HAPPEN, DIARY: DIARY, rewardFor: rewardFor, prefs: prefs, MACHINES: MACHINES, PAINTINGS: PAINTINGS, WALL_THINGS: WALL_THINGS, PAINTING: PAINTING, EVENT: EVENT, EVENT_ITEMS: EVENT_ITEMS, HW_PAINTINGS: HW_PAINTINGS, PHOTO_FRAMES: PHOTO_FRAMES, eventOn: eventOn, mansionTime: mansionTime, HAUNT: HAUNT, hauntArrive: hauntArrive, hauntOn: hauntOn, WEAPONS: WEAPONS, PAINTS: PAINTS, PAINT_OF: PAINT_OF, MIXER: MIXER, hasPaint: hasPaint, EXPANSIONS: EXPANSIONS, panelPrice: panelPrice, DECOR: DECOR, DECO: DECO, decorProblem: decorProblem, fenceAt: fenceAt, HALF_WALL: HALF_WALL, HALF_WALLS: HALF_WALLS, hwSides: hwSides, hwEdgeProblem: hwEdgeProblem, hwBetween: hwBetween, hwMid: hwMid, HALF_WALL_OF: HALF_WALL_OF, STARTER_DECOR: STARTER_DECOR, UPGRADES: UPGRADES, underCap: underCap, autoFace: autoFace, RUSHES: RUSHES, RUSH_X: RUSH_X, rushAt: rushAt, nextRush: nextRush, baseRate: baseRate, GROUPS: GROUPS, GROUP_GAP: GROUP_GAP, normal: normal, advance: advance, act: act, view: view, levelOf: levelOf, unlocksAt: unlocksAt, CALENDAR: CALENDAR, calendar: calendar, easter: easter, FOOT: FOOT, buildingAt: buildingAt, OUT_FLOOR: OUT_FLOOR, outFloorProblem: outFloorProblem, canHang: canHang, CEILING: CEILING, CEIL: CEIL, canCeil: canCeil, houseTime: houseTime, GROW: GROW, growOf: growOf, growMax: growMax, thingGrowMax: thingGrowMax,
     stoveOf: stoveOf, cooks: cooks, cookerOf: cookerOf, hasCooker: hasCooker, APPLIANCES: APPLIANCES, path: path, spotFor: spotFor, layoutProblem: layoutProblem, fitProblem: fitProblem, cells: cells, covers: covers, plates: plates, alongX: alongX, STREET: STREET, streetRoute: streetRoute, lengthOf: lengthOf, rate: rate, allowed: allowed, entry: entry,
     DISHES: DISHES, DISH: DISH, MASTERY: MASTERY, AUNTY: AUNTY, canCook: canCook, CART: CART, TUTORS: TUTORS, tutorFor: tutorFor, CROPS: CROPS, CROP: CROP, FIELD: FIELD, keepOf: keepOf, GOODS: GOODS, goodName: goodName, COOP: COOP, coopOf: coopOf, coopsAllowed: coopsAllowed, FARM_X: FARM_X, plotsAllowed: plotsAllowed, plotPrice: plotPrice, plotProblem: plotProblem, onPlot: onPlot, farmPrice: farmPrice, INGREDIENTS: INGREDIENTS, placeFood: placeFood, masteryNeed: masteryNeed, mastered: mastered, starsOf: starsOf, XP: XP, MAX_LEVEL: MAX_LEVEL, THINGS: THINGS, EXPAND: EXPAND, START: START, TUTORIAL: TUTORIAL,

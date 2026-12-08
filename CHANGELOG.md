@@ -8,6 +8,20 @@ the updater take the version from `VERSION`; a release is a git tag
 `starter-files-…` tag it names along with the release. Then `python3 tools/make_public.py` makes the public release: the same version without any of Cam's data (the starter), as one commit in its own repository (tools/public.json names it).
 NeuroTrain's starter library (since 1.0.193 the programs too, never athletes) is made the same way: `node ~/Work/NeuroTrain/tools/make_library.js`, then commit `library/starter.json` in NeuroTrain before `tools/push_apps.sh`.
 
+## 1.0.196 — NeuroCafe: no flash collecting money, every seat filled first, Christmas and Yule (8 December 2026)
+
+Manthie's PC (8 Dec 2026): NeuroCafe "still flashing the screen when she clicks on objects to collect the money". Cam: "customers fill all the seats inside the cafe and only when there is no seat left on the premsis they will grab take away meals", and Q22 answered for Christmas.
+
+- **No flash when you collect money.** Clicking a tip, a till or a coin machine used to draw the whole café again from scratch, and on an NVIDIA card a frame could come through before the pictures were back. Now only what changed is swapped: collecting a tip replaces about 130 of 2,200 pieces (the stove timers and the table) instead of all of them.
+- **Customers fill every seat before anyone takes food away.** Inside first, spread round the room, then the park benches and picnic tables outside; take away only when every seat is taken.
+- **Christmas and Yule, part 1** (1 December to 6 January):
+  - **Baubles**, one for every dish served and a few left on tables, shown in the top bar.
+  - **Santa's house** sells Christmas's things for baubles: 12 dishes and 4 milkshakes (on the stove, the barista counter, the sushi bar and the milkshake counter), with stand-in pictures until they're painted.
+  - **The advent calendar**: 24 doors, opening by itself once a day; doors you missed stay there until 6 January. Coins, baubles, potions, recipes, and things that arrive in storage once they're painted.
+  - **Snow** to paint with the terrain tools.
+- **NeuroScribe**: answers on Collaboration documents are saved again (ticks and notes went to a copy, so only "Done" was saved).
+- In the NeuroCafe vault: the art prompts for Christmas Sheets 58 to 60, and play test **PT99**.
+
 ## 1.0.195 — NeuroCafe: back in seconds after time away, a sushi bar that chops, zooming without the flash (7 December 2026)
 
 Cam (7 Dec 2026): "The sushi counter needs to have a cutting board sound currently it sizzles as if it is on the stove. Also when zooming in and out the screen flashes", then "fix catch-up freeze first please then push and release so it can be picked up on the other systems".

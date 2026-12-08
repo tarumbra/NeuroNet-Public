@@ -5,10 +5,11 @@ grass's soft style, till they're painted -- a mottled base (blurred blobs, wrapp
 own details (pebbles with a dark rim, clods, flecks, twigs). Writes ui/cafe/art/tex-<id>.webp and adds them to
 ui/cafe/art/manifest.js. The ids must match cafecore.js TERRAINS.
 
-    python3 tools/make_cafe_terrain.py
+    python3 tools/make_cafe_terrain.py [id ...]
 """
 import json
 import os
+import sys
 import random
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -111,6 +112,10 @@ TEX = {
                                  22, [("ripple", 120, 8, 18, [(120, 170, 210), (90, 140, 190)], None)]),
     "deepwater-2": lambda: details(mottle((34, 76, 120), [((42, 90, 136), 70, 22, 70), ((26, 60, 100), 60, 18, 60)], 21, blur=34),
                                    23, [("ripple", 120, 8, 18, [(120, 170, 210), (90, 140, 190)], None)]),
+    # (Q22, Christmas Drop 1, 8 Dec 2026) snow to paint, till Sheet 60's painted snow: soft white drifts with blue
+    # shadows, a few sparkles and footprint-sized dips
+    "snow": lambda: details(mottle((236, 242, 250), [((248, 251, 255), 80, 22, 70), ((214, 226, 242), 60, 16, 56), ((226, 234, 248), 50, 12, 40)], 31, blur=30),
+                            32, [("fleck", 260, 1, 2.2, [(255, 255, 255), (250, 252, 255)], None), ("fleck", 60, 3, 6, [(206, 220, 240), (198, 214, 236)], None)]),
     "dug": lambda: details(mottle((88, 60, 40), [((100, 70, 46), 80, 16, 50), ((70, 46, 30), 70, 12, 40)], 25),
                            26, [("clod", 220, 4, 11, [(80, 54, 36), (112, 78, 52), (66, 44, 28)], None), ("stone", 14, 3, 6, [(140, 128, 112)], (80, 70, 60))]),
 }
@@ -122,7 +127,10 @@ def main():
     head, rest = text.split("window.CafeArtFiles = ", 1)
     files_json, tail = rest.split(";\n", 1)
     sizes = json.loads(files_json)
+    only = set(sys.argv[1:])                      # (ids to make; none: all of them)
     for tid, make in TEX.items():
+        if only and tid not in only:
+            continue
         im = make()
         pid = "tex-" + tid
         im.save(os.path.join(OUT, pid + ".webp"), "WEBP", quality=88, method=6)

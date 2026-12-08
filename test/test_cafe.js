@@ -36,7 +36,7 @@ console.log("\nThe dishes\n");
   const first = (m) => Math.min(...C.DISHES.filter((d) => (d.menu || "breakfast") === m).map((d) => d.level));
   ok("  every menu starts early (2026-10-22): breakfast at 1, lunch 3, bakery & teas 5, dinner 7", first("breakfast") === 1 && first("lunch") === 3 && first("bakery") === 5 && first("dinner") === 7);
   ok("  a new dish at every level to 30, and each menu keeps opening dishes after", Array.from({length: 30}, (_, i) => i + 1).every((l) => C.DISHES.filter((d) => d.level === l && !d.secret && C.cookerOf(d) === "stove").length === 1)
-     && C.MENUS.filter((m) => m.id !== "aunty" && m.id !== "halloween" && !m.bar).every((m) => C.DISHES.some((d) => (d.menu || "breakfast") === m.id && d.level > 30)));
+     && C.MENUS.filter((m) => m.id !== "aunty" && m.id !== "halloween" && m.id !== "christmas" && !m.bar).every((m) => C.DISHES.some((d) => (d.menu || "breakfast") === m.id && d.level > 30)));
   ok("  a serving's price follows its level: 4 at 1, 13 at 30, about 22 at 100", C.DISH.pancakes.price === 4 && C.DISH.starfruitpie.price === 13 && C.DISHES.every((d) => d.price >= 4 && d.price <= 24));
   ok("  Lunch: eight dishes on their own menu (V22 q6)", C.DISHES.filter((d) => d.menu === "lunch").length === 8 && C.MENUS.some((m) => m.id === "lunch"));
   ok("  sixteen breakfasts, and every dish painted cooking, served and burnt (V22)", C.DISHES.filter((d) => !d.menu).length === 16
@@ -941,7 +941,8 @@ console.log("\nRecipe mastery: five stars a dish (2026-10-22, Cam)\n");
   ok("  5 stars: never burns", m(nw[4]).noburn && (() => { const g = A(at(nw[4]), "cook", {uid: st, dish: "waffles"}, t).state; return C.stoveOf(stove(g), t + 48 * 3600 * S).status === "ready"; })());
   ok("  the cost to cook stays the same -- the extra servings are profit", C.view(at(nw[4]), t).cookbook.find((x) => x.id === "waffles").cost === W.cost);
   ok("  customers pay the mastered price", (() => { let g = at(nw[1]); g.items.forEach((it) => { if (it.kind === "buffet") { it.plates[0] = {dish: "waffles", n: 5, since: t}; } if (it.kind === "counter") { it.dish = "waffles"; it.n = 5; it.since = t; } });
-    g.customers = []; g.next = t; g = C.advance(g, t + 60 * S); return g.customers.length > 0 && g.customers.every((c) => c.price === m(nw[1]).price); })());
+    // (8 Dec 2026) up to the first customer in, not a fixed minute: when one arrives turns on the random draws
+    g.customers = []; g.next = t; for (let k = 1; k <= 20 && !g.customers.length; k++) g = C.advance(g, t + k * 15 * S); return g.customers.length > 0 && g.customers.every((c) => c.price === m(nw[1]).price); })());
   ok("  a dish on the stove keeps what it was cooked with (a star mid-cook changes the next one)", (() => { let g = A(at(nw[2] - 1), "cook", {uid: st, dish: "waffles"}, t).state; g.mastery.waffles = nw[2]; return C.stoveOf(stove(g), t + 119 * S).status === "cooking"; })());
   ok("  an old save's stove (no stored time) still cooks for the dish's time", (() => { const g = JSON.parse(JSON.stringify(s)); Object.assign(stove(g), {dish: "waffles", start: t, dirty: false}); delete stove(g).secs; return C.stoveOf(stove(g), t + 119 * S).status === "cooking" && C.stoveOf(stove(g), t + 120 * S).status === "ready"; })());
   ok("  old saves start with no mastery", JSON.stringify(C.normal(Object.assign(JSON.parse(JSON.stringify(s)), {mastery: undefined})).mastery) === "{}");
@@ -1199,8 +1200,8 @@ console.log("\nThe page\n");
      && !/data-sowall/.test(page) && ["field-soil", "field-plow", "giles"].every((k) => fs.existsSync(path.join(APP, "ui", "cafe", "art", k + ".webp"))));
   { const css = fs.readFileSync(path.join(APP, "ui", "cafe", "cafe.css"), "utf8");
     const order = [...page.matchAll(/\+ (?:\(v\.\w+ \? )?tab\("(\w+)"/g)].map((m) => m[1]);
-    ok("the menu (Cam, 25 Oct): see-through round buttons down the top left like the eye, in his order -- Buy, Build, Farm, Upgrades, Cookbook, Diary (2026-11-07), Bag, Settings (Aunty's a crate on the street since)",
-       /const items = tab\("buy"/.test(page) && JSON.stringify(order.slice(0, 7)) === JSON.stringify(["build", "field", "upgrades", "book", "diary", "bag", "settings"])
+    ok("the menu (Cam, 25 Oct): see-through round buttons down the top left like the eye, in his order -- Buy, Build, Farm, Upgrades, Cookbook, Advent (while Christmas is on, Q22), Diary (2026-11-07), Bag, Settings (Aunty's a crate on the street since)",
+       /const items = tab\("buy"/.test(page) && JSON.stringify(order.slice(0, 8)) === JSON.stringify(["build", "field", "upgrades", "book", "advent", "diary", "bag", "settings"])
        && /#nc-fab \{ position: fixed; left: 14px; top: 64px;/.test(css) && /\.nc-tab:hover \.nc-tab-l/.test(css) && !/round\("menu"/.test(page), order.join());
     ok("  a pop-up drawn again while it's open doesn't pop in again (Cam: the cookbook \"refreshing\" on every click)", /const still = !m\.hidden && m\.dataset\.cls === \(cls \|\| ""\)/.test(page) && /\.nc-card-pop\.still \{ animation: none; \}/.test(css)); }
   ok("the request cart: drawn out the front (cart, horse and tutor), its order sheet with Load buttons, a thank-you; the pictures are in",
@@ -1309,7 +1310,7 @@ console.log("\nHalloween: candy, the haunted mansion, things yours for good (Cam
   const OCT = Date.UTC(2026, 9, 20, 9), OCT9 = new Date(2026, 9, 9, 12).getTime(), OCT10 = new Date(2026, 9, 10, 0, 1).getTime(), OCT31 = new Date(2026, 9, 31, 23).getTime(), NOV1 = new Date(2026, 10, 1, 0, 1).getTime(), DEC = Date.UTC(2026, 11, 5, 12);
   const put = (st, kind, x, y, t) => { let q = A(st, "buy", {kind}, t); if (!q.ok) throw new Error(q.error); q = A(q.state, "place", {kind, x, y, dir: 0}, t); if (!q.ok) throw new Error(q.error); return q.state; };
   const base = (t) => Object.assign(skipped(t), {xp: C.XP[20], coins: 1e6, size: 8});
-  ok("93 Halloween things to unlock (V25: + low furniture, readers, 16 town things, 8 for the walls, 4 guests; N67: 13 pieces of furniture), each pictured (dishes cook, serve and burn)", C.EVENT_ITEMS.length === 93 && C.EVENT_ITEMS.every((x) => x.candy > 0 && man.includes(`"${x.pic}"`))
+  ok("93 Halloween things to unlock (V25: + low furniture, readers, 16 town things, 8 for the walls, 4 guests; N67: 13 pieces of furniture), each pictured (dishes cook, serve and burn)", C.EVENT_ITEMS.filter((x) => x.ev === "halloween").length === 93 && C.EVENT_ITEMS.every((x) => x.candy > 0 && man.includes(`"${x.pic}"`))
      && C.DISHES.filter((d) => d.event).every((d) => ["cook", "dish", "burnt"].every((k) => man.includes(`"${k}-${d.id}"`))) && man.includes('"wall-bats-r"') && man.includes('"door-graveyard-l"'));
   const s0 = base(OCT);
   ok("candy and the mansion from 10 to 31 October (Cam, 2026-11-01)", C.eventOn(s0, OCT) && C.eventOn(s0, OCT10) && C.eventOn(s0, OCT31) && !C.eventOn(s0, OCT9) && !C.eventOn(s0, NOV1) && !C.eventOn(s0, DEC)
@@ -1338,6 +1339,68 @@ console.log("\nHalloween: candy, the haunted mansion, things yours for good (Cam
   ok("candy left on a table is picked up with its tip", r.ok && r.state.candy === tb.candy + 4 && r.state.coins === tb.coins + 2);
   ok("Halloween's things never show in a level's unlocks, and Aunty never sends its dishes", Array.from({length: 100}, (_, i) => i + 1).every((l) => !C.unlocksAt(l).some((u) => (C.THINGS[u.id] && C.THINGS[u.id].event) || (C.DISH[u.id] && C.DISH[u.id].event) || u.id === "mansion")));
   ok("the sandbox's dev tools switch Halloween on or off", (() => { const sb = Object.assign(base(DEC), {sandbox: true}); const on = A(sb, "dev", {op: "event"}, DEC).state; const off = A(on, "dev", {op: "event"}, DEC).state; return C.eventOn(on, DEC) && !C.eventOn(off, OCT); })());
+}
+
+console.log("\nNo flash collecting money (Manthie, 8 December)\n");
+{
+  const page = fs.readFileSync(path.join(APP, "ui", "cafe", "cafe.js"), "utf8");
+  ok("an action swaps only what changed in the café, never draws the whole room afresh (it flashed on an NVIDIA card)", /morphRoom\(\$\("nc-room"\), out\.join\(""\)\)/.test(page) && !/\$\("nc-room"\)\.innerHTML = /.test(page)
+     && /if \(o\.id === "nc-people"\) continue;/.test(page));
+  ok("  a kept element isn't wired twice: wireWorld hands out only fresh ones, and patchThings marks its own", /fresh = \(sel\) => \[\.\.\.world\.querySelectorAll\(sel\)\]\.filter\(\(el\) => wiredAs\(el, sel\)\)/.test(page)
+     && !/world\.querySelectorAll\("\.nc-thing:not\(\.ghost\)"\)\.forEach/.test(page) && /wiredAs\(nu, "\.nc-thing:not\(\.ghost\)"\)/.test(page));
+}
+
+console.log("\nChristmas and Yule, Drop 1: baubles, Santa's house, the advent calendar (Q22, 8 December)\n");
+{
+  const at = (y, m, d, h) => new Date(y, m, d, h || 12).getTime();
+  const s0 = skipped(at(2026, 11, 5));
+  const on = (t) => C.eventOn(s0, t, "christmas");
+  ok("Christmas runs 1 December to Twelfth Night (q12), across the new year", !on(at(2026, 10, 30, 23)) && on(at(2026, 11, 1, 0)) && on(at(2026, 11, 31, 23)) && on(at(2027, 0, 1, 0))
+     && on(at(2027, 0, 6, 23)) && !on(at(2027, 0, 7, 0)) && !on(at(2026, 9, 20)));
+  ok("  Halloween is just as it was: on in October, off in December; and Christmas is off in October", C.eventOn(s0, at(2026, 9, 20)) && !C.eventOn(s0, at(2026, 11, 5)) && !C.eventOn(s0, at(2026, 9, 20), "christmas"));
+  ok("  the events book has Christmas and Yule with things, on in December, to 6 January", (() => { const c = C.calendar(s0, at(2026, 11, 5)).find((e) => e.id === "christmas"); return c.ready && c.on && new Date(c.to).getMonth() === 0 && new Date(c.to).getDate() === 6; })());
+  ok("  baubles (q2) are its currency, a new save starts with none and an old save gets 0", C.EVENTS.christmas.cur === "baubles" && s0.baubles === 0 && C.normal(Object.assign({}, s0, {baubles: undefined})).baubles === 0);
+  ok("  sixteen things of Christmas's own in Drop 1: 12 dishes and 4 shakes, every one pictured three ways (stand-ins till Sheet 58)",
+     C.EVENT_ITEMS.filter((x) => x.ev === "christmas" && x.kind === "dish").length === 16 && C.DISHES.filter((d) => d.event === "christmas").every((d) => d.baubles > 0 && d.secret)
+     && C.DISHES.filter((d) => d.event === "christmas").every((d) => ["cook", "dish", "burnt"].every((k) => fs.existsSync(path.join(APP, "ui", "cafe", "art", `${k}-${d.id}.webp`)))));
+  ok("  made where they belong: egg nog and mulled cider at the barista counter, the prawn cocktail at the sushi bar, four shakes at the milkshake counter, the rest on the stove",
+     C.cookerOf(C.DISH.eggnog) === "coffeebar" && C.cookerOf(C.DISH.mulledcider) === "coffeebar" && C.cookerOf(C.DISH.prawncocktail) === "sushibar"
+     && C.DISHES.filter((d) => d.event === "christmas" && d.menu === "shakes").length === 4 && C.DISHES.filter((d) => d.menu === "christmas").every((d) => C.cookerOf(d) === "stove"));
+  // serving earns a bauble in December, candy in October
+  const D = at(2026, 11, 5);
+  const served = (t) => { let g = skipped(t); const st = g.items.find((i) => i.kind === "stove").uid; g = A(g, "cook", {uid: st, dish: "pancakes"}, t).state; return A(g, "serve", {uid: st}, t + (C.DISH.pancakes.secs + 1) * S); };
+  const sd = served(D), so = served(at(2026, 9, 20));
+  ok("  a bauble for every dish served in December (and candy in October, not baubles)", sd.ok && sd.state.baubles === 1 && sd.state.candy === 0 && (sd.events || []).some((e) => e.kind === "baubles")
+     && so.state.candy === 1 && so.state.baubles === 0);
+  ok("  baubles left on a table are picked up like candy", (() => { const g = JSON.parse(JSON.stringify(skipped(D))); const tb = {uid: 999, kind: "table", x: 1, y: 3, dir: 0, baubles: 3}; g.items.push(tb); const r = A(g, "tip", {uid: 999}, D); return r.ok && r.state.baubles === 3 && !r.state.items.find((i) => i.uid === 999).baubles; })());
+  // unlocking: at Santa's house, with baubles, while it's on
+  const rich = Object.assign(skipped(D), {xp: C.XP[30], coins: 1e6, size: 8, baubles: 500});
+  ok("  a Christmas recipe is unlocked at Santa's house: build it first", /Santa's house first/.test(A(rich, "candyBuy", {id: "yulelog"}, D).error || ""));
+  const santa = A(rich, "decorPlace", {id: "santa", x: 11, y: 1.3}, D).state;
+  const ub = A(santa, "candyBuy", {id: "yulelog"}, D);
+  ok("  then it takes baubles, not candy, and it's yours for good: in the cookbook's Christmas tab, cookable", ub.ok && ub.state.baubles === 500 - C.DISH.yulelog.baubles && ub.state.secrets.includes("yulelog") && /Christmas tab/.test(ub.msg || "")
+     && A(ub.state, "cook", {uid: ub.state.items.find((i) => i.kind === "stove").uid, dish: "yulelog"}, D).ok);
+  ok("  a counter's Christmas recipe says which book it's in; not enough baubles says so", /barista counter's book/.test(A(santa, "candyBuy", {id: "eggnog"}, D).msg || "") && /takes 90 baubles; you have 10/.test(A(Object.assign({}, santa, {baubles: 10}), "candyBuy", {id: "roastturkey"}, D).error || ""));
+  ok("  closed after Twelfth Night", /closed till next December/.test(A(santa, "candyBuy", {id: "pavlova"}, at(2027, 0, 8)).error || ""));
+  ok("  still locked, a Christmas dish says where it's unlocked", /baubles at Santa's house/.test(A(rich, "cook", {uid: rich.items.find((i) => i.kind === "stove").uid, dish: "pavlova"}, D).error || ""));
+  // the advent calendar
+  const D12 = at(2026, 11, 12), v12 = C.view(skipped(D12), D12);
+  ok("advent: on 12 December doors 1 to 12 are ready (late doors aren't lost, q3), 13 to 24 still to come", v12.advent && v12.advent.day === 12 && v12.advent.doors.length === 24
+     && v12.advent.doors.filter((d) => d.ready).length === 12 && !v12.advent.doors[12].ready && v12.advent.shut === 12 && !v12.advent.seen);
+  ok("  no calendar on 30 November, nor after 6 January", !C.view(skipped(at(2026, 10, 30)), at(2026, 10, 30)).advent && !A(skipped(at(2026, 10, 30)), "advent", {n: 1}, at(2026, 10, 30)).ok && !C.view(skipped(at(2027, 0, 7)), at(2027, 0, 7)).advent);
+  let g = skipped(D12);
+  const c0 = g.coins, d7 = A(g, "advent", {n: 7}, D12);
+  ok("  door 7 opens late on the 12th, once; door 13 not till the 13th", d7.ok && !A(d7.state, "advent", {n: 7}, D12).ok && /13 December/.test(A(d7.state, "advent", {n: 13}, D12).error || "") && (d7.events || []).some((e) => e.kind === "advent" && e.n === 7));
+  const d6 = A(d7.state, "advent", {n: 6}, D12), d1 = A(d6.state, "advent", {n: 1}, D12), d2 = A(d1.state, "advent", {n: 2}, D12);
+  ok("  door 6 gives the mince pies recipe, door 1 baubles, door 2 coins (scaled to the level, as Aunty's box)", d6.state.secrets.includes("mincepies") && d6.state.eventGot.includes("mincepies")
+     && d1.state.baubles === 25 && d2.state.coins > c0 && d2.state.coins - c0 === C.adventGifts(d1.state, 2)[0].n && C.adventGifts(Object.assign({}, d1.state, {xp: C.XP[20]}), 2)[0].n === 500);
+  ok("  a gift not painted yet (door 7's wreath) is yours for good and waits, to land in storage once it's in the game", d7.state.eventGot.includes("xmas_wreath") && d7.state.owed.xmas_wreath === 1);
+  ok("  every door goes in the diary", d2.state.diary.filter((e) => e.kind === "advent").length === 4);
+  ok("  opening by itself once a day: seen today, not tomorrow", (() => { const r = A(d2.state, "adventSeen", {}, D12); return C.view(r.state, D12).advent.seen && !C.view(r.state, at(2026, 11, 13)).advent.seen && C.view(r.state, D12).advent.shut === 8; })());
+  ok("  door 24 still opens on 5 January; next December the doors start shut again", A(skipped(at(2027, 0, 5)), "advent", {n: 24}, at(2027, 0, 5)).ok
+     && C.view(Object.assign(d2.state), at(2027, 11, 3)).advent.doors.every((d) => !d.open));
+  ok("  the sandbox can switch Christmas on and set the calendar's day", (() => { let q = Object.assign(skipped(at(2026, 5, 1)), {sandbox: true}); q = A(q, "dev", {op: "xmas"}, at(2026, 5, 1)).state; q = A(q, "dev", {op: "adventDay", n: 20}, at(2026, 5, 1)).state;
+     const v = C.view(q, at(2026, 5, 1)); return v.events.christmas.on && v.advent.day === 20 && A(q, "advent", {n: 20}, at(2026, 5, 1)).ok; })());
 }
 
 console.log("\nN47 a6: fences drag in a line\n");
@@ -1383,8 +1446,8 @@ console.log("\nPT56 round 2: paint, frames, level-ups\n");
   ok("the menus' scroll bars: brown on parchment", /\.nc ::-webkit-scrollbar-thumb \{[^}]*#7a421c/.test(css) && !/scrollbar-color/.test(css));
   ok("level-ups: unlocks by kind in a scrolling grid, levels that come together in one pop-up", /levelsShown = levelsShown\.filter/.test(page) && /\.nc-lv-body \{[^}]*overflow-y: auto/.test(css) && /LV_GROUPS/.test(page));
   const cal = C.calendar({}, Date.UTC(2026, 9, 24, 12)), byId = {}; cal.forEach((e) => { byId[e.id] = e; });
-  ok("the events book: the year's eight events in calendar order, Halloween on (24 October) and the only one with things so far",
-     cal.map((e) => e.id).join() === "lunarnewyear,ramadan,easter,midsummer,halloween,thanksgiving,christmas,newyearseve" && byId.halloween.on && byId.halloween.ready && cal.filter((e) => e.ready).length === 1 && cal.filter((e) => e.on).length === 1);
+  ok("the events book: the year's eight events in calendar order, Halloween on (24 October); Halloween and Christmas the two with things (Q22)",
+     cal.map((e) => e.id).join() === "lunarnewyear,ramadan,easter,midsummer,halloween,thanksgiving,christmas,newyearseve" && byId.halloween.on && byId.halloween.ready && cal.filter((e) => e.ready).map((e) => e.id).join() === "halloween,christmas" && cal.filter((e) => e.on).length === 1);
   ok("  dates: Easter by the computus (5 April 2026, 28 March 2027), Christmas next from 1 December, New Year's Eve across the new year",
      C.easter(2026).getDate() === 5 && C.easter(2026).getMonth() === 3 && C.easter(2027).getDate() === 28 && new Date(byId.christmas.from).getMonth() === 11 && new Date(byId.christmas.from).getDate() === 1
      && new Date(byId.newyearseve.to).getFullYear() === 2027 && new Date(byId.newyearseve.to).getDate() === 2);
@@ -1447,7 +1510,7 @@ console.log("\nSheet 25: the event houses (Cam, 2026-10-24)\n");
   ok("four event houses, painted four ways, each a building with its own footprint and event", H.every((id) => C.DECO[id].building && C.DECO[id].house && C.FOOT[id] && ["", "-l", "-r", "-bl", "-br"].every((s) => man.includes(`"prop-${id}${s}"`)))
      && C.DECO.mansion.name === "Haunted house" && C.DECO.mansion.house === "halloween" && C.DECO.santa.house === "christmas" && C.DECO.warren.house === "easter" && C.DECO.longhouse.house === "midsummer");
   const s = Object.assign(skipped(NOV), {xp: C.XP[30], coins: 1e6, size: 8});
-  ok("  built while its event is on (Santa's house in December, not November), one each", /while Christmas is on/.test(A(s, "decorPlace", {id: "santa", x: 11, y: 1.3}, NOV).error || "")
+  ok("  built while its event is on (Santa's house in December, not November), one each", /while Christmas/.test(A(s, "decorPlace", {id: "santa", x: 11, y: 1.3}, NOV).error || "")
      && (function () { const D = new Date(2026, 11, 5, 12).getTime(), r = A(Object.assign(skipped(D), {xp: C.XP[30], coins: 1e6, size: 8}), "decorPlace", {id: "santa", x: 11, y: 1.3}, D); return r.ok && /already/.test(A(r.state, "decorPlace", {id: "santa", x: 14, y: 1.3}, D).error || ""); })());
   ok("  any time in the sandbox", A(Object.assign(skipped(MAY), {xp: C.XP[30], coins: 1e6, size: 8, sandbox: true}), "decorPlace", {id: "longhouse", x: 11, y: 1.3}, MAY).ok);
   ok("  each snaps flush against the pavement like the furniture store", H.every((id) => Math.abs(C.buildingAt(id, 12, C.FOOT[id][0][1] + 0.3, 0).y - C.FOOT[id][0][1]) < 1e-6));
@@ -1521,6 +1584,36 @@ console.log("\nSitting at a table: a seat boxed in is taken from the table (Cam,
   ok("  a customer still sits in it: up to the table, then into the seat", !!sat && sat.s[sat.s.length - 1].x === 6 && sat.s[sat.s.length - 1].y === 5 && sat.o[0].x === 6 && sat.o[0].y === 5);
 }
 
+console.log("\nEvery seat filled before take away (Cam, 8 December)\n");
+{
+  // (Cam: "customers fill all the seats inside the cafe and only when there is no seat left on the premsis they will
+  // grab take away meals")
+  const t = T0;
+  let s = Object.assign(classic(skipped(t)), {xp: C.XP[30], coins: 1e6, sandbox: true, customers: []});
+  const put = (st, kind, x, y, dir) => { let r = A(st, "buy", {kind}, t); if (!r.ok) throw new Error(r.error); r = A(r.state, "place", {kind, x, y, dir}, t); if (!r.ok) throw new Error(r.error); return r.state; };
+  s = put(s, "table", 1, 3, 0);
+  s = put(s, "chair", 2, 3, 2);
+  s = put(s, "chair", 0, 3, 1);
+  s.decor = [{uid: 501, id: "bench", x: -3.4, y: 4, dir: 1}];
+  Object.assign(counter(s), {dish: "pancakes", n: 400, since: t});
+  const seatsIn = C.seats(s).reduce((n, ch) => n + C.places(ch), 0), benches = C.benchPlaces(s).length;
+  const one = (st) => { const r = A(st, "dev", {op: "customers", n: 1}, t); if (!r.ok) throw new Error(r.error); return r.state; };
+  let g = JSON.parse(JSON.stringify(s));
+  for (let k = 0; k < seatsIn; k++) g = one(g);
+  ok("everyone sits in while a seat inside is free (no chance of take away)", seatsIn >= 2 && g.customers.length === seatsIn && g.customers.every((c) => c.seat && !c.bench),
+     JSON.stringify(g.customers.map((c) => [c.seat, c.sp, !!c.bench])));
+  ok("  each in a seat of their own", new Set(g.customers.map((c) => c.seat + ":" + c.sp)).size === seatsIn);
+  for (let k = 0; k < benches; k++) g = one(g);
+  ok("  inside full: the next ones eat on a bench outside", benches === 2 && g.customers.slice(seatsIn).every((c) => !c.seat && c.bench));
+  g = one(g);
+  const last = g.customers[g.customers.length - 1];
+  ok("  only with every seat taken, inside and out, do they take it away", !last.seat && !last.bench && last.gone > last.pay);
+  // the room fills all over, not chair by chair: who comes first sits in different seats on different days
+  const firsts = new Set();
+  for (let k = 0; k < 12; k++) { const h = JSON.parse(JSON.stringify(s)); h.seed = (h.seed || 1) + k * 7919; firsts.add(one(h).customers[0].seat); }
+  ok("  the first in picks a seat at random, not always the same one", firsts.size > 1, [...firsts]);
+}
+
 console.log("\nOutside: benches and picnic tables (Cam, 2026-10-24)\n");
 {
   const t = T0;
@@ -1548,7 +1641,7 @@ console.log("\nWorld building: painted ground, free placement, the garden, homes
   ok("  grass rubs it out; a ground above your level can't be painted", A(r.state, "terrain", {t: "grass", r: 1, pts: [[10.4, 4.3]]}, t).state.terrain.length < 2
      && /level/.test(A(Object.assign({}, s, {xp: 0}), "terrain", {t: "cobble", r: 1, pts: [[10, 4]]}, t).error || ""));
   ok("  a big dab over small ones takes their place (the list stays short)", A(A(s, "terrain", {t: "dirt", r: 0.3, pts: [[12, 5]]}, t).state, "terrain", {t: "sand", r: 2, pts: [[12, 5]]}, t).state.terrain.length === 1);
-  ok("  ten grounds (and since 25 Oct water, deep water and the shovel's dug ground), each with its texture", C.TERRAINS.length === 13 && C.TERRAINS.filter((x) => !["paving", "cobble"].includes(x.id)).every((x) => fs.existsSync(path.join(APP, "ui", "cafe", "art", "tex-" + x.id + ".webp"))));
+  ok("  ten grounds (and since 25 Oct water, deep water and the shovel's dug ground; Christmas, snow), each with its texture", C.TERRAINS.length === 14 && !!C.TERRAIN.snow && C.TERRAINS.filter((x) => !["paving", "cobble"].includes(x.id)).every((x) => fs.existsSync(path.join(APP, "ui", "cafe", "art", "tex-" + x.id + ".webp"))));
   s.decor = [];
   r = A(s, "decorPlace", {id: "rock_boulder", x: 10.37, y: 3.13, dir: 0, free: true}, t);
   const r2 = r.ok && A(r.state, "decorPlace", {id: "rock_small", x: 10.4, y: 3.2, dir: 0, free: true}, t);
@@ -2096,7 +2189,7 @@ console.log("\nV26: refills, carts, the cinema, drinks machines, the bars and th
   // from its own book and serves them onto the coffee serving counter, like the milkshake counters
   ok("no espresso machine to fit to a serving counter any more", !C.UPGRADES.espresso && !A(base(), "upgrade", {uid: thing(base(), "counter").uid, part: "espresso"}, t).ok);
   ok("  the coffees are the barista counter's own book, opening from level 7", C.MENUS.some((m) => m.id === "coffee" && m.cooker === "coffeebar")
-     && C.DISHES.filter((x) => x.menu === "coffee").length === 8 && C.DISHES.filter((x) => x.menu === "coffee").every((x) => C.cookerOf(x) === "coffeebar" && x.cost > 0 && x.xp > 0 && x.level >= 7)
+     && C.DISHES.filter((x) => x.menu === "coffee" && !x.event).length === 8 && C.DISHES.filter((x) => x.menu === "coffee" && !x.event).every((x) => C.cookerOf(x) === "coffeebar" && x.cost > 0 && x.xp > 0 && x.level >= 7)
      && C.THINGS.coffeebar.level === 7 && C.THINGS.coffeeshelf.level === 7 && C.THINGS.coffeeshelf.slots === 3);
   {
     let k = put(put(put(base(), "coffeebar", 5, 5, 0), "coffeeshelf", 5, 3, 0), "shakeshelf", 3, 5, 0); const u = thing(k, "coffeebar").uid, d = C.DISH.espresso;
@@ -2127,7 +2220,7 @@ console.log("\nV26: refills, carts, the cinema, drinks machines, the bars and th
   ok("  people don't buy from it", !C.food(r.state).some((o) => o.it.kind === "shakebar"));
   ok("  no places on it to sell from", !C.plates(thing(r.state, "shakebar")).length);
   ok("  the sushi bar the same (later that day): prep only, its sushi onto a plain sushi counter, never a plain milkshake counter", (() => {
-    let q = put(put(put(base(), "sushibar", 5, 5, 0), "sushishelf", 5, 3, 0), "shakeshelf", 3, 5, 0); const u = thing(q, "sushibar").uid, d = C.DISHES.find((x) => x.menu === "sushi");
+    let q = put(put(put(base(), "sushibar", 5, 5, 0), "sushishelf", 5, 3, 0), "shakeshelf", 3, 5, 0); const u = thing(q, "sushibar").uid, d = C.DISHES.find((x) => x.menu === "sushi" && !x.event);
     q = A(q, "cook", {uid: u, dish: d.id}, t).state; const z = A(q, "serve", {uid: u}, t + (d.secs + 1) * S);
     return z.ok && !thing(z.state, "sushibar").plates && thing(z.state, "sushishelf").plates[0].dish === d.id && thing(z.state, "shakeshelf").plates.every((x) => !x.dish) && /plain sushi counter/.test(z.msg || ""); })());
   ok("  the plain sushi counter at 22, painted four ways", C.THINGS.sushishelf.level === 22 && C.THINGS.sushishelf.slots === 3
@@ -2151,7 +2244,7 @@ console.log("\nV26: refills, carts, the cinema, drinks machines, the bars and th
     ok("  sold like the rest, and painted four ways", C.view(p, at).items.find((i) => i.kind === "shakeshelf").plates.length === 3
       && ["l", "r", "bl", "br"].every((k) => fs.existsSync(path.join(APP, "ui", "cafe", "art", "shakeshelf-" + k + ".webp"))));
   }
-  ok("  the sushi bar at 22, one more every ten levels", C.THINGS.sushibar.level === 22 && C.allowed("sushibar", 32) === 2 && C.DISHES.filter((x) => x.menu === "sushi").length === 8);
+  ok("  the sushi bar at 22, one more every ten levels", C.THINGS.sushibar.level === 22 && C.allowed("sushibar", 32) === 2 && C.DISHES.filter((x) => x.menu === "sushi" && !x.event).length === 8);
   // q8 and the art
   const garden = ["pond_small", "pond_big", "pond_koi", "pond_lily", "fountain", "birdbath", "well", "bridge", "gazebo", "pergola", "rosearch", "sundial", "gnome", "statue", "birdhouse", "stonelantern"];
   ok("ponds and garden features outside, all in sizes (q8)", garden.every((id) => C.DECO[id] && C.DECO[id].nature === "garden" && C.DECO[id].grow));
