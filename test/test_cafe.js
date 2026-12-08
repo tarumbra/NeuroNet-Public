@@ -2036,9 +2036,10 @@ console.log("\nThe performance pass (2026-10-25)\n");
 {
   const page = fs.readFileSync(path.join(APP, "ui", "cafe", "cafe.js"), "utf8"), css = fs.readFileSync(path.join(APP, "ui", "cafe", "cafe.css"), "utf8");
   ok("the world is NOT a layer of its own (Cam, 25 Oct: zooming out flashed the day map -- measured: no flashes without it)", !/\.nc-world \{ will-change: transform; \}/.test(css) && !/body\.nc-rerast/.test(css));
+  ok("  nor the bubbles over things (Manthie, 8 Dec: 86 of them as layers ran the graphics memory dry while zooming)", /\.nc-person, \.nc-lampglow, [^{]*\{ will-change: transform; \}/.test(css) && !/\.nc-bub[,\s][^{}]*\{ will-change/.test(css));
   ok("  nor the ground (Manthie, 8 Dec: swapping its layer after a zoom showed the grass over everything): zooming changes no layers", !/\.nc-groundbox \{ will-change/.test(css) && !/freshGround|rerast/.test(page));
   ok("(7 Dec) the sushi bar sounds like a knife on a board, not the stove", /sushibar: "chop"/.test(page) && /chop: \.3/.test(page) && fs.existsSync(path.join(__dirname, "../ui/cafe/sfx/chop.ogg")));
-  ok("  the things that move every tick are layers of their own", /\.nc-person, \.nc-bub, \.nc-lampglow, \.nc-hen, \.nc-hord, \.nc-ring, \.nc-burnbar, \.nc-pglow, \.nc-mglow\.jukebox \{ will-change: transform; \}/.test(css));
+  ok("  the things that move every tick are layers of their own (the bubbles not, since 8 Dec)", /\.nc-person, \.nc-lampglow, \.nc-hen, \.nc-hord, \.nc-ring, \.nc-burnbar, \.nc-pglow, \.nc-mglow\.jukebox \{ will-change: transform; \}/.test(css));
   ok("no endless animation: the jukebox glow's hue has no transition, and is stepped on the glow (not the page)", !/transition: filter 1s linear/.test(css) && /\.nc-mglow\.jukebox"\)\.forEach\(\(g\) =>/.test(page) && !/body\.style\.setProperty\("--nc-hue"/.test(page));
   ok("the clock's tick writes timers only when they change", /if \(e\.textContent !== c\) e\.textContent = c;/.test(page) && /if \(e\.style\.getPropertyValue\("--p"\) !== p\)/.test(page) && /if \(e\.firstChild\.style\.width !== w\)/.test(page));
 }

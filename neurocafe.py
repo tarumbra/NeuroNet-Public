@@ -385,6 +385,33 @@ def small_js_heap(environ=None):
         environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (flags + " --js-flags=--max-old-space-size=128").strip()
 
 
+def gpu_room(environ=None, sysfs="/sys/class/drm"):
+    """(8 Dec 2026, Manthie: the café flashed while zooming) a screen recording showed single frames with the walls,
+    floor and night wash gone: Chromium had run out of its graphics memory budget for the picture's tiles and dropped
+    some for a frame. On a desktop whose only graphics card is NVIDIA (the game draws on it), the budget is raised to
+    2 GB of the card's memory; a ceiling, not a use. Laptops drawing on a built-in GPU, and flags the person set, are
+    left alone."""
+    environ = os.environ if environ is None else environ
+    flags = environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
+    if "--force-gpu-mem-available-mb" in flags:
+        return False
+    vendors = set()
+    try:
+        for name in os.listdir(sysfs):
+            if name.startswith("card") and name[4:].isdigit():
+                try:
+                    with open(os.path.join(sysfs, name, "device", "vendor")) as f:
+                        vendors.add(f.read().strip().lower())
+                except OSError:
+                    pass
+    except OSError:
+        return False
+    if "0x10de" not in vendors or vendors & {"0x8086", "0x1002"}:
+        return False
+    environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (flags + " --force-gpu-mem-available-mb=2048").strip()
+    return True
+
+
 def already_running():
     """True when another NeuroCafe owns the bus name. NEUROCAFE_ALLOW_SECOND=1 skips it (tests)."""
     if os.environ.get("NEUROCAFE_ALLOW_SECOND"):
@@ -429,6 +456,7 @@ def main():
     nn.prefer_integrated_gpu()
     lite.apply_flags()         # Lite mode (lite.py): reduced motion asked for before Qt WebEngine starts
     small_js_heap()
+    gpu_room()
     try:
         import webview
     except ImportError:

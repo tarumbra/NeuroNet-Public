@@ -8,6 +8,12 @@ the updater take the version from `VERSION`; a release is a git tag
 `starter-files-…` tag it names along with the release. Then `python3 tools/make_public.py` makes the public release: the same version without any of Cam's data (the starter), as one commit in its own repository (tools/public.json names it).
 NeuroTrain's starter library (since 1.0.193 the programs too, never athletes) is made the same way: `node ~/Work/NeuroTrain/tools/make_library.js`, then commit `library/starter.json` in NeuroTrain before `tools/push_apps.sh`.
 
+## 1.0.198 — NeuroCafe: zooming without the flash, found on a screen recording (8 December 2026)
+
+Cam (8 Dec 2026): "Still does it and the flash is more intense, would it help to move the game onto using the same graphic processing as my pc?"
+
+- **The zoom flash, properly this time.** A minute's recording of Manthie zooming showed the cause: single frames with the walls, floor and night shading missing, because the game ran short of graphics memory. Her café kept 273 pictures in the card's memory (Cam's 128), 86 of them the bubbles over her tables and stoves. The bubbles are now drawn with the café (183 left) at no extra CPU, and on a desktop with only an NVIDIA card the game may use up to 2 GB of the card's memory for the picture.
+
 ## 1.0.197 — NeuroCafe: zooming without the grass on top (8 December 2026)
 
 Cam (8 Dec 2026): "Now the issue only occurs when zooming in and out. the grass underneath the cafe goes to the top layer of the game and hides everything else underneath it for a few seconds."

@@ -119,6 +119,24 @@ for e in (e1, e2, e3):
 ok("a small JavaScript heap for the page (N40), added to flags already there, never over the person's own",
    e1["QTWEBENGINE_CHROMIUM_FLAGS"] == "--js-flags=--max-old-space-size=128" and e2["QTWEBENGINE_CHROMIUM_FLAGS"] == "--no-sandbox --js-flags=--max-old-space-size=128"
    and e3["QTWEBENGINE_CHROMIUM_FLAGS"] == "--js-flags=--foo" and src.index("small_js_heap()") < src.index("import webview\n"))
+# (8 Dec) more graphics memory for the picture on a desktop with only an NVIDIA card (Manthie's zoom flash)
+import tempfile
+fn = src[src.index("def gpu_room"):src.index("def already_running")]
+ns = {"os": os}
+exec(fn, ns)
+def drm(*vendors):
+    d = tempfile.mkdtemp()
+    for i, v in enumerate(vendors):
+        os.makedirs(os.path.join(d, f"card{i}", "device"))
+        open(os.path.join(d, f"card{i}", "device", "vendor"), "w").write(v + "\n")
+    return d
+g1, g2, g3, g4 = {}, {}, {"QTWEBENGINE_CHROMIUM_FLAGS": "--force-gpu-mem-available-mb=512"}, {}
+d1, d2, d4 = drm("0x10de"), drm("0x10de", "0x8086"), drm("0x8086")
+ok("a 2 GB graphics memory budget on an NVIDIA-only desktop (Manthie's zoom flash), never on a laptop's built-in GPU or over the person's own",
+   ns["gpu_room"](g1, d1) and g1["QTWEBENGINE_CHROMIUM_FLAGS"] == "--force-gpu-mem-available-mb=2048"
+   and not ns["gpu_room"](g2, d2) and not g2 and not ns["gpu_room"](g3, d1) and g3["QTWEBENGINE_CHROMIUM_FLAGS"].endswith("=512")
+   and not ns["gpu_room"](g4, d4) and src.index("gpu_room()") < src.index("import webview\n"))
+for d in (d1, d2, d4): shutil.rmtree(d, ignore_errors=True)
 page = read("ui", "neurocafe.html")
 ok("the page: the cafe's rules, its pictures and its screen", all(x in page for x in ('src="cafe/cafecore.js"', 'src="cafe/art/manifest.js"', 'src="cafe/cafe.js"')))
 ok("  nothing inline for the page's security rules to block; pywebview's bridge let in ('unsafe-eval')",
