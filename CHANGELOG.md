@@ -8,6 +8,13 @@ the updater take the version from `VERSION`; a release is a git tag
 `starter-files-…` tag it names along with the release. Then `python3 tools/make_public.py` makes the public release: the same version without any of Cam's data (the starter), as one commit in its own repository (tools/public.json names it).
 NeuroTrain's starter library (since 1.0.193 the programs too, never athletes) is made the same way: `node ~/Work/NeuroTrain/tools/make_library.js`, then commit `library/starter.json` in NeuroTrain before `tools/push_apps.sh`.
 
+## 1.0.200 — Scribe: the Bachelor Of Accounting study library (12 December 2026)
+
+Manthie's PC (12 Dec 2026): "store a copy in scribe underneath the title Bachelor Of Accounting. This way we will build a library as we go ... execute this Neuronet wide as well."
+
+- **A new Scribe folder, Bachelor Of Accounting**, ships with this release, so every computer has it: a library index note, and the first piece, **INF10024 - Assignment 2** (an overview note plus the full 22-page guide to PEST, SWOT, Porter's Five Forces and Gartner's Hype Cycle, with a worked SWOT on AI and Swinburne's student services).
+- **The guide is on the Ebooks shelf** too, as "Bachelor Of Accounting: INF10024 - Assignment 2", on the computers kept in step by `neuronet-dev pull`.
+
 ## 1.0.199 — NeuroCafe: Christmas is earnt over the whole event (8 December 2026)
 
 Cam (8 Dec 2026): "make the event items more expensive manthies has already unlocked a bulk load and chirstmas event has just realesed this should feel like a well earnt feat that is achieved slowly over the course of the event."
