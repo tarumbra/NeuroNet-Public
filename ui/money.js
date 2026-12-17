@@ -188,8 +188,11 @@ function dueDates(template, start, end) {
   const anchor = template.anchor ?? "";
   const out = [];
   const sinceD = fromISO(template.since || "");
-  const after = (list) =>
-    sinceD ? list.filter((x) => cmp(sinceD, x) <= 0) : list;
+  /* "until": the last day it can fall due (a loan's final payment).
+     Nothing after it, so a finished loan drops off the bill sheet. */
+  const untilD = fromISO(template.until || "");
+  const after = (list) => list.filter((x) =>
+    (!sinceD || cmp(sinceD, x) <= 0) && (!untilD || cmp(x, untilD) <= 0));
 
   if (cycle === "One-off") {
     const d = fromISO(anchor);
@@ -899,6 +902,14 @@ function whenText(t) {
   return anchor || "\u2014";
 }
 
+/** "until 25-02-27" under the When column, or "ended" once it's past. */
+function endText(t) {
+  const u = fromISO(t.until || "");
+  if (!u || (t.cycle || "Monthly") === "One-off") return "";
+  return cmp(u, todayD()) < 0 ? `ended ${fmtDDMMYY(u)}`
+    : `until ${fmtDDMMYY(u)}`;
+}
+
 function renderTemplates(page) {
   page.innerHTML = `
     <p class="cb-page-sub">Enter it once \u2014 it appears every period.
@@ -917,7 +928,8 @@ function renderTemplates(page) {
             <td>${esc(t.name || "?")}</td><td>${esc(t.kind || "Bill")}</td>
             <td style="text-align:right">${money(t.amount)}</td>
             <td>${esc(t.cycle || "Monthly")}</td>
-            <td>${esc(whenText(t))}</td>
+            <td>${esc(whenText(t))}${endText(t) ? `<br><span
+              class="stamp">${esc(endText(t))}</span>` : ""}</td>
             <td>${esc(t.category || "Other")}</td>
             <td>${t.active === false ? "paused" : "yes"}</td></tr>`)
           .join("") || `<tr><td colspan="7" class="cb-empty">Nothing yet
@@ -994,6 +1006,16 @@ function templateDialog(existing) {
            placeholder="${escA(fmtDDMMYY(todayD()))}"
            value="${escA(fromISO(cur.since || "") ?
              fmtDDMMYY(fromISO(cur.since)) : "")}">
+    <div id="tp-until-box">
+    <label class="dlg-label">Ends (optional) \u2014 DD-MM-YY. The last
+      payment's date, like a loan's final repayment. Nothing falls due
+      after it, so it drops off the bill sheet by itself. Leave blank
+      if it keeps going.</label>
+    <input class="input" id="tp-until" style="width:160px"
+           placeholder="25-02-27"
+           value="${escA(fromISO(cur.until || "") ?
+             fmtDDMMYY(fromISO(cur.until)) : "")}">
+    </div>
     <label class="dlg-label">Category</label>
     <select class="input" id="tp-cat">${CATEGORIES.map((c) =>
       `<option ${c === (cur.category || "Other") ? "selected" : ""}>${c}
@@ -1029,8 +1051,13 @@ function templateDialog(existing) {
                  : fmtDDMMYY(todayD()))}">`;
     }
   };
-  d.body.querySelector("#tp-cycle").addEventListener("change", buildAnchor);
+  const untilBox = d.body.querySelector("#tp-until-box");
+  const showUntil = () => { untilBox.style.display =
+    d.body.querySelector("#tp-cycle").value === "One-off" ? "none" : ""; };
+  d.body.querySelector("#tp-cycle").addEventListener("change", () => {
+    buildAnchor(); showUntil(); });
   buildAnchor();
+  showUntil();
 
   d.btn("Cancel", "btn-quiet", d.close);
   d.btn("Save", "btn-save", async () => {
@@ -1069,7 +1096,23 @@ function templateDialog(existing) {
         return;
       }
     }
+    const untilRaw = t.cycle === "One-off" ? ""
+      : d.body.querySelector("#tp-until").value.trim();
+    let untilDate = null;
+    if (untilRaw) {
+      untilDate = fromDDMMYY(untilRaw);
+      if (!untilDate) {
+        CC.toast("The end date needs to be DD-MM-YY (or blank).",
+                 "error");
+        return;
+      }
+      if (sinceDate && cmp(untilDate, sinceDate) < 0) {
+        CC.toast("It can't end before it starts.", "error");
+        return;
+      }
+    }
     if (sinceDate) t.since = iso(sinceDate); else delete t.since;
+    if (untilDate) t.until = iso(untilDate); else delete t.until;
     if (t.cycle === "Fortnightly" && t.since) t.seed = t.since;
     if (t.cycle === "Fortnightly" && !t.seed) {
       const target = WEEKDAYS.includes(t.anchor)

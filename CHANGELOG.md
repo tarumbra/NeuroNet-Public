@@ -8,6 +8,13 @@ the updater take the version from `VERSION`; a release is a git tag
 `starter-files-…` tag it names along with the release. Then `python3 tools/make_public.py` makes the public release: the same version without any of Cam's data (the starter), as one commit in its own repository (tools/public.json names it).
 NeuroTrain's starter library (since 1.0.193 the programs too, never athletes) is made the same way: `node ~/Work/NeuroTrain/tools/make_library.js`, then commit `library/starter.json` in NeuroTrain before `tools/push_apps.sh`.
 
+## 1.0.201 — Money: recurring bills that end (17 December 2026)
+
+"when adding a bill, have a feature where we can have a range of how long the bill will be paid for ... the payments end on the 25th of feb 2027 but i cant tell it that and because its recurring its on the bill sheet forever"
+
+- **A recurring bill or income can now end.** Add recurring (or Edit) has a new **Ends (optional)** date under Starts: the last payment's date, like a loan's final repayment. That payment still counts, and nothing falls due after it, so a paid-off loan drops off the bill sheet, the dashboard and the totals by itself. Leave it blank and it keeps going, as before.
+- **The Recurring list shows it**: "until 25-02-27" under When, then "ended 25-02-27" once it's over. Payments already ticked off stay as they were.
+
 ## 1.0.200 — Scribe: the Bachelor Of Accounting study library (12 December 2026)
 
 Manthie's PC (12 Dec 2026): "store a copy in scribe underneath the title Bachelor Of Accounting. This way we will build a library as we go ... execute this Neuronet wide as well."
