@@ -8,6 +8,15 @@ the updater take the version from `VERSION`; a release is a git tag
 `starter-files-…` tag it names along with the release. Then `python3 tools/make_public.py` makes the public release: the same version without any of Cam's data (the starter), as one commit in its own repository (tools/public.json names it).
 NeuroTrain's starter library (since 1.0.193 the programs too, never athletes) is made the same way: `node ~/Work/NeuroTrain/tools/make_library.js`, then commit `library/starter.json` in NeuroTrain before `tools/push_apps.sh`.
 
+## 1.0.202 — Money: pick bill dates from a calendar, and a Completed page (17 December 2026)
+
+"a box for start date and a seperate box for end date ... a little calander rather than typing the dates ... Once end date is reched the bill will automatically remove itself (however it will appear in a seperate complete menu until cleared from there"
+
+- **Start date and End date boxes, picked from a calendar.** Adding or editing a recurring bill now has a Start box and a separate End box. Click either for a small calendar in Money's colours: nothing is typed, so dates always read DD-MM-YY. "No end" clears the end date. The long instructions are gone; one line sums the bill up instead, like "Every fortnight on Thursday, from 18-12-26, last one 25-02-27."
+- **Weekly and fortnightly bills start on their start date** and repeat from there until the end date, so there's no separate "which day" to choose.
+- **Edit a bill straight from the bill sheet.** On This Month or This Fortnight, pick a bill and press **Edit or delete**: change this payment's amount, or the bill's Start and End dates, right there, or press **Edit whole bill** for everything else. A bill with an end date shows its last payment beside its name.
+- **Completed.** A new page in Money's menu. Once a bill's end date has passed it leaves Recurring by itself and waits here, showing when it started and ended, how many payments it made, how many were ticked off, and the total, so you can see exactly what was paid off. **Clear** (or **Clear all**) removes it for good.
+
 ## 1.0.201 — Money: recurring bills that end (17 December 2026)
 
 "when adding a bill, have a feature where we can have a range of how long the bill will be paid for ... the payments end on the 25th of feb 2027 but i cant tell it that and because its recurring its on the bill sheet forever"

@@ -1741,7 +1741,7 @@ const CHILD_ICONS = {
   "recipes": "i-recipe", "menus": "i-menu", "shopping": "i-cart",
   "books": "i-book", "calculators": "i-calc",
   "money:dashboard": "i-home", "money:period": "i-calendar", "money:fortnight": "i-clock",
-  "money:templates": "i-repeat", "money:goals": "i-target", "money:calc": "i-calc", "money:compare": "i-chart", "money:books": "i-book",
+  "money:templates": "i-repeat", "money:goals": "i-target", "money:calc": "i-calc", "money:compare": "i-chart", "money:books": "i-book", "money:completed": "i-check",
 };
 const PHOTO_VIEWS = {all: "All photos", recent: "Recently added",
                      starred: "Starred", untagged: "Unfiled"};
@@ -4330,6 +4330,7 @@ const SECTIONS = [
     {key: "money:calc", name: "Calculator"},
     {key: "money:compare", name: "Compare"},
     {key: "money:books", name: "Books"},
+    {key: "money:completed", name: "Completed"},
   ]},
   /* Vault and Notes swapped (2026-10-02, Cam: "swap the names for Notes and
      Vault over, it would be better suited that way"): the main section is

@@ -252,7 +252,7 @@ function buildPeriod(data, start, end) {
                  category: t.category || "Other",
                  amount: parseFloat(rec.amount ?? t.amount ?? 0) || 0,
                  date: d, paid: !!rec.paid, notes: t.notes || "",
-                 cycle: t.cycle || "Monthly"});
+                 cycle: t.cycle || "Monthly", until: t.until || ""});
     }
   }
   for (const o of data.oneoffs) {
@@ -385,8 +385,10 @@ const NAV = [
   ["period", "This Month", "cal"], ["fortnight", "This Fortnight", "clock"],
   ["templates", "Recurring", "repeat"], ["goals", "Savings", "target"],
   ["calc", "Calculation", "calc"], ["compare", "Compare", "scale"], ["books", "Books", "book"],
+  ["completed", "Completed", "check"],
 ];
 const NAV_ICON = {
+  check: '<path d="M4 12.5l5 5L20 6.5"/>',
   home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>' +
         '<path d="M9 20v-6h6v6"/>',
   cal: '<path d="M3 9h18M8 3v4M16 3v4"/><rect x="3" y="5" width="18" ' +
@@ -439,7 +441,8 @@ function render() {
   if (!page) return;
   ({dashboard: renderDashboard, period: renderPeriod, fortnight: renderFortnight,
     templates: renderTemplates, goals: renderGoals,
-    calc: renderCalculation, compare: renderCompare, books: renderBooks})[sub](page);
+    calc: renderCalculation, compare: renderCompare, books: renderBooks,
+    completed: renderCompleted})[sub](page);
   renderBookBar();
 }
 
@@ -630,7 +633,8 @@ function renderPeriodPage(page, opts) {
             ${r.kind === "Income" ? "row-income" : ""}" data-i="${i}">
             <td style="text-align:center">${r.paid ? "\u2713" : ""}</td>
             <td>${fmtShort(r.date)}</td>
-            <td>${esc(r.name)}</td>
+            <td>${esc(r.name)}${r.until ? ` <span class="stamp">(last
+              ${esc(fmtShort(fromISO(r.until)))})</span>` : ""}</td>
             <td>${esc(r.category)}</td>
             <td style="text-align:center">${esc(r.cycle)}</td>
             <td style="text-align:right">${r.kind === "Income" ? "+" :
@@ -641,7 +645,7 @@ function renderPeriodPage(page, opts) {
       </table>
       <div class="cb-form-actions" style="margin-top:var(--sp-3)">
         <button class="btn btn-quiet" id="ct-oneoff">+ One-off</button>
-        <button class="btn btn-quiet" id="ct-amount">Change or delete</button>
+        <button class="btn btn-quiet" id="ct-amount">Edit or delete</button>
         <button class="btn btn-save" id="ct-paid">Mark paid / unpaid</button>
       </div>
       <p class="stamp" style="text-align:right;margin-top:10px">Tip:
@@ -736,6 +740,115 @@ function renderFortnight(page) {
   });
 }
 
+/* ------------------------------------------------------ date boxes ---
+   Manthie (2026-12-17): "a box for start date and a seperate box for end
+   date ... dates able to be selected from a little calander rather than
+   typing the dates, this will ensure the date convention is always the
+   same. Ensure the calander is themed to match cashbox."
+   A date box is a button holding its date in data-iso and showing it as
+   DD-MM-YY; clicking it opens a small month calendar in Money's colours
+   (.mdp-* in shared.css). Nothing is typed, so nothing can be mistyped. */
+function dateBox(id, label, value, opts) {
+  const o = opts || {};
+  const dt = value ? fromISO(value) : null;
+  return `<div class="mdp-field" id="${id}-wrap">
+    <label class="dlg-label">${esc(label)}</label>
+    <button type="button" class="input mdp-input" id="${id}"
+      data-iso="${dt ? iso(dt) : ""}" data-empty="${escA(o.empty || "Pick a date")}"
+      ${o.clearable ? 'data-clearable="1"' : ""}>${dt ? fmtDDMMYY(dt)
+        : `<span class="mdp-none">${esc(o.empty || "Pick a date")}</span>`}</button>
+  </div>`;
+}
+const dateOf = (root, id) => {
+  const b = root.querySelector("#" + id);
+  return b && b.dataset.iso ? fromISO(b.dataset.iso) : null;
+};
+function setDateBox(b, dt) {
+  b.dataset.iso = dt ? iso(dt) : "";
+  b.innerHTML = dt ? fmtDDMMYY(dt)
+    : `<span class="mdp-none">${esc(b.dataset.empty || "Pick a date")}</span>`;
+  b.dispatchEvent(new Event("change", {bubbles: true}));
+}
+function closeDatePicker() {
+  const old = document.querySelector(".mdp-pop");
+  if (old) { old._off(); old.remove(); }
+}
+function openDatePicker(btn) {
+  closeDatePicker();
+  const chosen = btn.dataset.iso ? fromISO(btn.dataset.iso) : null;
+  let shown = monthStart(chosen || todayD());
+  const pop = document.createElement("div");
+  pop.className = "mdp-pop";
+  const paint = () => {
+    const first = weekday(shown), days = daysInMonth(shown.y, shown.m);
+    const today = todayD();
+    let cells = "";
+    for (let k = 0; k < first; k++) cells += "<span></span>";
+    for (let n = 1; n <= days; n++) {
+      const dt = D(shown.y, shown.m, n);
+      cells += `<button type="button" data-d="${n}" class="mdp-day${
+        chosen && !cmp(dt, chosen) ? " on" : ""}${!cmp(dt, today) ? " today" : ""}">${n}</button>`;
+    }
+    pop.innerHTML = `
+      <div class="mdp-head">
+        <button type="button" class="mdp-nav" data-step="-1">\u2039</button>
+        <span>${MONTHS[shown.m - 1]} ${shown.y}</span>
+        <button type="button" class="mdp-nav" data-step="1">\u203A</button>
+      </div>
+      <div class="mdp-grid mdp-wk">${["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+        .map((w) => `<span>${w}</span>`).join("")}</div>
+      <div class="mdp-grid">${cells}</div>
+      <div class="mdp-foot">
+        <button type="button" class="btn btn-quiet" data-act="today">Today</button>
+        ${btn.dataset.clearable ? `<button type="button" class="btn btn-quiet"
+          data-act="clear">${esc(btn.dataset.empty)}</button>` : ""}
+      </div>`;
+  };
+  pop.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.dataset.step) { shown = addMonths(shown, +t.dataset.step); paint(); return; }
+    if (t.dataset.d) setDateBox(btn, D(shown.y, shown.m, +t.dataset.d));
+    else if (t.dataset.act === "today") setDateBox(btn, todayD());
+    else if (t.dataset.act === "clear") setDateBox(btn, null);
+    else return;
+    closeDatePicker();
+  });
+  paint();
+  document.body.appendChild(pop);
+  const r = btn.getBoundingClientRect();
+  const h = pop.offsetHeight || 290;
+  pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 270)) + "px";
+  pop.style.top = (r.bottom + h + 6 > window.innerHeight
+    ? Math.max(8, r.top - h - 6) : r.bottom + 6) + "px";
+  const away = (e) => { if (!pop.contains(e.target) && e.target !== btn) closeDatePicker(); };
+  const esc_ = (e) => { if (e.key === "Escape") { e.stopPropagation(); closeDatePicker(); } };
+  setTimeout(() => document.addEventListener("mousedown", away), 0);
+  window.addEventListener("keydown", esc_, true);
+  pop._off = () => { document.removeEventListener("mousedown", away);
+                     window.removeEventListener("keydown", esc_, true); };
+}
+function wireDateBoxes(root) {
+  root.querySelectorAll(".mdp-input").forEach((b) =>
+    b.addEventListener("click", () => openDatePicker(b)));
+}
+
+/** Writes a start / end onto a recurring bill. A weekly or fortnightly
+    bill falls on its start date's weekday, and a fortnightly one counts
+    its fortnights from that date. Returns an error to show, or "". */
+function applyRange(t, since, until) {
+  if (since && until && cmp(until, since) < 0) return "The end date is before the start date.";
+  if (since) t.since = iso(since); else delete t.since;
+  if (until) t.until = iso(until); else delete t.until;
+  if (since && (t.cycle === "Weekly" || t.cycle === "Fortnightly")) t.anchor = WEEKDAYS[weekday(since)];
+  if (t.cycle === "Fortnightly" && t.since) t.seed = t.since;
+  return "";
+}
+
+/** A bill whose last payment date has passed: it has finished. */
+const isCompleted = (t) => !!t.until && !!fromISO(t.until) && cmp(fromISO(t.until), todayD()) < 0;
+
 /** One occurrence of a recurring bill. Only the amount for THIS date
     can change here — the row is generated from the template, so there
     is nothing stored to delete. "Use the usual amount" drops the
@@ -754,12 +867,13 @@ function occurrenceDialog(r) {
     <label class="dlg-label">Amount for this one</label>
     <input class="input" id="oc-amount" style="width:160px"
            value="${escA(Number(r.amount).toFixed(2))}">
-    <p class="stamp" style="margin-top:6px">Changes only
-      ${fmtShort(r.date)}, not the recurring bill.
-      ${overridden ? `The usual amount is ${money(base)}.` : ""}</p>
-    <p class="stamp" style="margin-top:14px">This comes from a recurring
-      bill, so there's no single entry to delete. To stop it appearing,
-      pause or delete it under <b>Recurring</b>.</p>`);
+    <p class="stamp" style="margin-top:6px">Just this payment.
+      ${overridden ? `Usually ${money(base)}.` : ""}</p>
+    ${tpl ? `<div class="mdp-pair">
+      ${dateBox("oc-since", "Start date", tpl.since, {clearable: true, empty: "No start"})}
+      ${tpl.cycle === "One-off" ? "" : dateBox("oc-until", "End date", tpl.until,
+        {clearable: true, empty: "No end"})}
+    </div>` : ""}`);
 
   d.btn("Cancel", "btn-quiet", d.close);
   if (overridden) {
@@ -770,16 +884,17 @@ function occurrenceDialog(r) {
       render();
     });
   }
-  d.btn("Go to Recurring", "btn-quiet", () => {
+  if (tpl) d.btn("Edit whole bill", "btn-quiet", () => {
     d.close();
-    sub = "templates";
-    tplSel = data.templates.findIndex((t) => t.id === r.id);
-    CC.Store.setPrefs({sub});
-    render();
+    templateDialog(tpl);
   });
   d.btn("Save", "btn-save", async () => {
     const v = parseMoney(d.body.querySelector("#oc-amount").value);
     if (v === null) { CC.toast("Enter an amount, like 240.50.", "error"); return; }
+    if (tpl) {
+      const err = applyRange(tpl, dateOf(d.body, "oc-since"), dateOf(d.body, "oc-until"));
+      if (err) { CC.toast(err, "error"); return; }
+    }
     const cell = data.payments[r.key] = data.payments[r.key] || {};
     cell.amount = v;
     if (cell.paid === undefined) cell.paid = r.paid;
@@ -787,6 +902,7 @@ function occurrenceDialog(r) {
     d.close();
     render();
   });
+  wireDateBoxes(d.body);
   d.body.querySelector("#oc-amount").focus();
   d.body.querySelector("#oc-amount").select();
 }
@@ -921,7 +1037,7 @@ function renderTemplates(page) {
         <th style="width:12%">Cycle</th><th style="width:18%">When</th>
         <th style="width:13%">Category</th>
         <th style="width:9%">Active</th></tr>
-        ${data.templates.map((t, i) => `
+        ${data.templates.map((t, i) => isCompleted(t) ? "" : `
           <tr class="count-row ${i === tplSel ? "row-on" : ""}
               ${t.active === false ? "row-paid" : ""}
               ${t.kind === "Income" ? "row-income" : ""}" data-i="${i}">
@@ -934,6 +1050,8 @@ function renderTemplates(page) {
             <td>${t.active === false ? "paused" : "yes"}</td></tr>`)
           .join("") || `<tr><td colspan="7" class="cb-empty">Nothing yet
           \u2014 press + Add recurring.</td></tr>`}
+        ${data.templates.some(isCompleted) ? `<tr><td colspan="7" class="stamp">
+          ${data.templates.filter(isCompleted).length} finished, in Completed.</td></tr>` : ""}
       </table>
       <div class="cb-form-actions" style="margin-top:var(--sp-3)">
         <button class="btn btn-danger" id="tp-del">Delete</button>
@@ -980,143 +1098,102 @@ function renderTemplates(page) {
 
 function templateDialog(existing) {
   const cur = existing || {};
+  const opt = (list, chosen) => list.map((v) =>
+    `<option${v === chosen ? " selected" : ""}>${v}</option>`).join("");
+  const day0 = /^\d+$/.test(String(cur.anchor ?? "")) ? cur.anchor : "";
   const d = openDlg(existing ? "Edit recurring" : "Add recurring", `
-    <p class="stamp">Enter it once \u2014 it appears every period.</p>
     <label class="dlg-label">Name</label>
     <input class="input" id="tp-name" style="width:100%"
            value="${escA(cur.name || "")}">
-    <label class="dlg-label">Kind</label>
-    <select class="input" id="tp-kind">${KINDS.map((k) =>
-      `<option ${k === (cur.kind || "Bill") ? "selected" : ""}>${k}
-       </option>`).join("")}</select>
-    <label class="dlg-label">Amount</label>
-    <input class="input" id="tp-amount" style="width:160px"
-           value="${cur.amount !== undefined ?
-             escA(parseFloat(cur.amount).toFixed(2)) : ""}">
-    <label class="dlg-label">Cycle</label>
-    <select class="input" id="tp-cycle">${CYCLES.map((c) =>
-      `<option ${c === (cur.cycle || "Monthly") ? "selected" : ""}>${c}
-       </option>`).join("")}</select>
-    <div id="tp-anchor"></div>
-    <label class="dlg-label">Starts (optional) \u2014 DD-MM-YY.
-      Nothing falls due before this; for weekly and fortnightly the
-      first payment lands ON this date. Handy when a new job's pay
-      begins.</label>
-    <input class="input" id="tp-since" style="width:160px"
-           placeholder="${escA(fmtDDMMYY(todayD()))}"
-           value="${escA(fromISO(cur.since || "") ?
-             fmtDDMMYY(fromISO(cur.since)) : "")}">
-    <div id="tp-until-box">
-    <label class="dlg-label">Ends (optional) \u2014 DD-MM-YY. The last
-      payment's date, like a loan's final repayment. Nothing falls due
-      after it, so it drops off the bill sheet by itself. Leave blank
-      if it keeps going.</label>
-    <input class="input" id="tp-until" style="width:160px"
-           placeholder="25-02-27"
-           value="${escA(fromISO(cur.until || "") ?
-             fmtDDMMYY(fromISO(cur.until)) : "")}">
+    <div class="mdp-pair">
+      <div><label class="dlg-label">Kind</label>
+        <select class="input" id="tp-kind">${opt(KINDS, cur.kind || "Bill")}</select></div>
+      <div><label class="dlg-label">Amount</label>
+        <input class="input" id="tp-amount" style="width:130px"
+           value="${cur.amount !== undefined ? escA(parseFloat(cur.amount).toFixed(2)) : ""}"></div>
+      <div><label class="dlg-label">Repeats</label>
+        <select class="input" id="tp-cycle">${opt(CYCLES, cur.cycle || "Monthly")}</select></div>
     </div>
-    <label class="dlg-label">Category</label>
-    <select class="input" id="tp-cat">${CATEGORIES.map((c) =>
-      `<option ${c === (cur.category || "Other") ? "selected" : ""}>${c}
-       </option>`).join("")}</select>
-    <label class="dlg-label">Notes</label>
-    <input class="input" id="tp-notes" style="width:100%"
-           value="${escA(cur.notes || "")}">`);
-
-  const anchorBox = d.body.querySelector("#tp-anchor");
-  const buildAnchor = () => {
-    const cycle = d.body.querySelector("#tp-cycle").value;
-    const prev = cur.anchor ?? "";
-    if (cycle === "Monthly") {
-      anchorBox.innerHTML = `
-        <label class="dlg-label">Day of the month (1\u201331; short
-          months clamp to their last day)</label>
-        <input class="input" id="tp-a" type="number" min="1" max="31"
-               style="width:100px" value="${/^\d+$/.test(prev) ?
-               escA(prev) : "1"}">`;
-    } else if (cycle === "Weekly" || cycle === "Fortnightly") {
-      anchorBox.innerHTML = `
-        <label class="dlg-label">Which day${cycle === "Fortnightly" ?
-          " (alternating weeks stay in phase automatically)" : ""}
-          </label>
-        <select class="input" id="tp-a">${WEEKDAYS.map((w) =>
-          `<option ${w === (WEEKDAYS.includes(prev) ? prev : "Monday") ?
-           "selected" : ""}>${w}</option>`).join("")}</select>`;
-    } else {
-      anchorBox.innerHTML = `
-        <label class="dlg-label">Date (DD-MM-YY)</label>
-        <input class="input" id="tp-a" style="width:160px"
-               value="${escA(fromISO(prev) ? fmtDDMMYY(fromISO(prev))
-                 : fmtDDMMYY(todayD()))}">`;
+    <div id="tp-oneoff">${dateBox("tp-date", "Date",
+      cur.cycle === "One-off" ? cur.anchor : iso(todayD()))}</div>
+    <div class="mdp-pair" id="tp-range">
+      ${dateBox("tp-since", "Start date", cur.since || (existing ? "" : iso(todayD())),
+        {clearable: true, empty: "No start"})}
+      ${dateBox("tp-until", "End date", cur.until, {clearable: true, empty: "No end"})}
+      <div id="tp-day-box"><label class="dlg-label">Day of month</label>
+        <input class="input" id="tp-day" type="number" min="1" max="31"
+               style="width:90px" value="${escA(day0 || String(todayD().d))}"></div>
+    </div>
+    <p class="stamp" id="tp-sum"></p>
+    <div class="mdp-pair">
+      <div><label class="dlg-label">Category</label>
+        <select class="input" id="tp-cat">${opt(CATEGORIES, cur.category || "Other")}</select></div>
+      <div style="flex:1"><label class="dlg-label">Notes</label>
+        <input class="input" id="tp-notes" style="width:100%"
+               value="${escA(cur.notes || "")}"></div>
+    </div>`);
+  const q = (sel) => d.body.querySelector(sel);
+  let dayTouched = !!existing;
+  q("#tp-day").addEventListener("input", () => { dayTouched = true; });
+  const paint = () => {
+    const cycle = q("#tp-cycle").value;
+    const since = dateOf(d.body, "tp-since"), until = dateOf(d.body, "tp-until");
+    q("#tp-oneoff").style.display = cycle === "One-off" ? "" : "none";
+    q("#tp-range").style.display = cycle === "One-off" ? "none" : "";
+    q("#tp-day-box").style.display = cycle === "Monthly" ? "" : "none";
+    if (cycle === "Monthly" && since && !dayTouched) q("#tp-day").value = since.d;
+    let sum = "";
+    if (cycle === "One-off") sum = "Once, on its date.";
+    else {
+      const every = cycle === "Monthly" ? `Monthly on day ${q("#tp-day").value || "?"}`
+        : `Every ${cycle === "Weekly" ? "week" : "fortnight"}${since
+          ? ` on ${WEEKDAYS[weekday(since)]}` : ""}`;
+      sum = `${every}${since ? `, from ${fmtDDMMYY(since)}` : ""}${until
+        ? `, last one ${fmtDDMMYY(until)}` : ", no end"}.`;
     }
+    q("#tp-sum").textContent = sum;
   };
-  const untilBox = d.body.querySelector("#tp-until-box");
-  const showUntil = () => { untilBox.style.display =
-    d.body.querySelector("#tp-cycle").value === "One-off" ? "none" : ""; };
-  d.body.querySelector("#tp-cycle").addEventListener("change", () => {
-    buildAnchor(); showUntil(); });
-  buildAnchor();
-  showUntil();
+  q("#tp-cycle").addEventListener("change", paint);
+  q("#tp-day").addEventListener("input", paint);
+  d.body.addEventListener("change", (e) => { if (e.target.closest(".mdp-input")) paint(); });
+  wireDateBoxes(d.body);
+  paint();
 
   d.btn("Cancel", "btn-quiet", d.close);
   d.btn("Save", "btn-save", async () => {
-    const name = d.body.querySelector("#tp-name").value.trim();
+    const name = q("#tp-name").value.trim();
     if (!name) { CC.toast("Give it a name.", "error"); return; }
-    const amt = parseMoney(d.body.querySelector("#tp-amount").value);
-    if (amt === null) {
-      CC.toast("Enter an amount, like 240.50.", "error");
-      return;
+    const amt = parseMoney(q("#tp-amount").value);
+    if (amt === null) { CC.toast("Enter an amount, like 240.50.", "error"); return; }
+    const cycle = q("#tp-cycle").value;
+    const since = dateOf(d.body, "tp-since"), until = dateOf(d.body, "tp-until");
+    let anchor;
+    if (cycle === "One-off") {
+      const on = dateOf(d.body, "tp-date");
+      if (!on) { CC.toast("Pick the date.", "error"); return; }
+      anchor = iso(on);
+    } else if (cycle === "Monthly") {
+      const n = parseInt(q("#tp-day").value, 10);
+      if (!(n >= 1 && n <= 31)) { CC.toast("Day of month is 1 to 31.", "error"); return; }
+      anchor = String(n);
+    } else {
+      // weekly / fortnightly fall on the start date's weekday; an older
+      // bill with no start date keeps the day it always had
+      if (!since && !(existing && cur.cycle === cycle)) {
+        CC.toast("Pick a start date.", "error"); return;
+      }
+      anchor = cur.anchor;
+    }
+    if (since && until && cmp(until, since) < 0) {
+      CC.toast("The end date is before the start date.", "error"); return;
     }
     const t = existing || {id: newRecordId("t", data.templates), active: true};
-    t.name = name;
-    t.amount = amt;
-    t.kind = d.body.querySelector("#tp-kind").value;
-    t.cycle = d.body.querySelector("#tp-cycle").value;
-    const rawAnchor = String(d.body.querySelector("#tp-a").value).trim();
-    if (t.cycle === "One-off") {
-      const anchorDate = fromDDMMYY(rawAnchor);
-      if (!anchorDate) {
-        CC.toast("The date needs to be DD-MM-YY.", "error");
-        return;
-      }
-      t.anchor = iso(anchorDate);
-    } else {
-      t.anchor = rawAnchor;
-    }
-    t.category = d.body.querySelector("#tp-cat").value;
-    t.notes = d.body.querySelector("#tp-notes").value.trim();
-    const sinceRaw = d.body.querySelector("#tp-since").value.trim();
-    let sinceDate = null;
-    if (sinceRaw) {
-      sinceDate = fromDDMMYY(sinceRaw);
-      if (!sinceDate) {
-        CC.toast("The start date needs to be DD-MM-YY (or blank).",
-                 "error");
-        return;
-      }
-    }
-    const untilRaw = t.cycle === "One-off" ? ""
-      : d.body.querySelector("#tp-until").value.trim();
-    let untilDate = null;
-    if (untilRaw) {
-      untilDate = fromDDMMYY(untilRaw);
-      if (!untilDate) {
-        CC.toast("The end date needs to be DD-MM-YY (or blank).",
-                 "error");
-        return;
-      }
-      if (sinceDate && cmp(untilDate, sinceDate) < 0) {
-        CC.toast("It can't end before it starts.", "error");
-        return;
-      }
-    }
-    if (sinceDate) t.since = iso(sinceDate); else delete t.since;
-    if (untilDate) t.until = iso(untilDate); else delete t.until;
-    if (t.cycle === "Fortnightly" && t.since) t.seed = t.since;
+    Object.assign(t, {name, amount: amt, kind: q("#tp-kind").value, cycle, anchor,
+                      category: q("#tp-cat").value, notes: q("#tp-notes").value.trim()});
+    if (cycle === "One-off") { delete t.since; delete t.until; }
+    else applyRange(t, since, until);
     if (t.cycle === "Fortnightly" && !t.seed) {
-      const target = WEEKDAYS.includes(t.anchor)
-        ? WEEKDAYS.indexOf(t.anchor) : 0;
+      const target = WEEKDAYS.includes(t.anchor) ? WEEKDAYS.indexOf(t.anchor) : 0;
       let base = todayD();
       while (weekday(base) !== target) base = addDays(base, 1);
       t.seed = iso(base);
@@ -1126,8 +1203,90 @@ function templateDialog(existing) {
     await save();
     d.close();
     render();
+    if (isCompleted(t)) CC.toast("Its end date has passed, so it's in Completed.");
   });
-  d.body.querySelector("#tp-name").focus();
+  q("#tp-name").focus();
+}
+
+/* ============================================================ COMPLETED */
+/** Manthie (2026-12-17): "Once end date is reched the bill will
+    automatically remove itself (however it will appear in a seperate
+    complete menu until cleared from there, this way i can track what has
+    been completed and i am not stuck wondering what exactly was paid
+    off)." A recurring bill whose end date has passed leaves Recurring
+    and sits here, with what it came to, until it is cleared. */
+function completedSummary(t) {
+  const end = fromISO(t.until);
+  let start = fromISO(t.since || "");
+  if (!start) {   // no start date: from its first ticked-off payment, if any
+    const keys = Object.keys(data.payments).filter((k) => k.startsWith(t.id + "|"))
+      .map((k) => fromISO(k.slice(t.id.length + 1))).filter(Boolean).sort(cmp);
+    start = keys[0] || null;
+  }
+  if (!start) return {start: null, count: 0, total: 0, paid: 0};
+  const dates = dueDates(t, start, end);
+  let total = 0, paid = 0;
+  for (const dt of dates) {
+    const rec = data.payments[payKey(t.id, dt)] || {};
+    total += parseFloat(rec.amount ?? t.amount ?? 0) || 0;
+    if (rec.paid) paid++;
+  }
+  return {start, count: dates.length, total, paid};
+}
+
+async function clearCompleted(list) {
+  const one = list.length === 1;
+  const ok = await CC.confirm({
+    title: one ? "Clear this bill?" : `Clear ${list.length} bills?`,
+    body: one ? `Clear \u201C${list[0].name || ""}\u201D from Completed?`
+      : "Clear every finished bill from Completed?",
+    fine: "It goes for good, from past months' sheets as well.",
+    yes: "Clear"});
+  if (!ok) return;
+  const ids = new Set(list.map((t) => t.id));
+  data.templates = data.templates.filter((t) => !ids.has(t.id));
+  for (const k of Object.keys(data.payments)) {
+    if (ids.has(k.split("|")[0])) delete data.payments[k];
+  }
+  tplSel = -1;
+  await save();
+  render();
+  CC.toast(one ? "Cleared." : "All cleared.");
+}
+
+function renderCompleted(page) {
+  const done = data.templates.filter(isCompleted)
+    .sort((a, b) => cmp(fromISO(b.until), fromISO(a.until)));
+  page.innerHTML = `
+    <p class="cb-page-sub">Bills that have reached their end date.
+      They stay here until you clear them.</p>
+    <div class="panel" style="padding:var(--sp-3)">
+      <table class="detail-table">
+        <tr><th>Name</th><th style="width:12%">Repeats</th>
+        <th style="width:12%">Started</th><th style="width:12%">Ended</th>
+        <th style="width:12%">Payments</th>
+        <th style="width:14%;text-align:right">Total</th><th style="width:10%"></th></tr>
+        ${done.map((t) => {
+          const s = completedSummary(t);
+          return `<tr class="count-row ${t.kind === "Income" ? "row-income" : ""}">
+            <td>${esc(t.name || "?")} <span class="stamp">${money(t.amount)}</span></td>
+            <td>${esc(t.cycle || "Monthly")}</td>
+            <td>${s.start ? fmtDDMMYY(s.start) : "\u2014"}</td>
+            <td>${fmtDDMMYY(fromISO(t.until))}</td>
+            <td>${s.count ? `${s.count}${s.paid ? ` <span class="stamp">(${s.paid} ticked)</span>` : ""}` : "\u2014"}</td>
+            <td style="text-align:right">${s.count ? money(s.total) : "\u2014"}</td>
+            <td style="text-align:right"><button class="btn btn-quiet"
+              data-clear="${escA(t.id)}" style="padding:2px 10px">Clear</button></td></tr>`;
+        }).join("") || `<tr><td colspan="7" class="cb-empty">Nothing finished
+          yet. A bill with an end date moves here once that date has passed.</td></tr>`}
+      </table>
+      ${done.length > 1 ? `<div class="cb-form-actions" style="margin-top:var(--sp-3)">
+        <button class="btn btn-danger" id="cp-clear-all">Clear all</button></div>` : ""}
+    </div>`;
+  page.querySelectorAll("[data-clear]").forEach((b) => b.onclick = () =>
+    clearCompleted(done.filter((t) => t.id === b.dataset.clear)));
+  const all = page.querySelector("#cp-clear-all");
+  if (all) all.onclick = () => clearCompleted(done);
 }
 
 /* ================================================================ GOALS */
@@ -2558,7 +2717,7 @@ async function boot() {
   resolveMarkAmount, calcTotals, toggleMark, renderCalculation,
   render, renderNav, boot, loadAll, save,
   oneoffDialog, templateDialog, goalDialog, showOnboarding, runImportFlow,
-  occurrenceDialog, deleteOneoff, newRecordId, renderPeriodPage,
+  occurrenceDialog, deleteOneoff, renderCompleted, isCompleted, completedSummary, applyRange, newRecordId, renderPeriodPage,
   printDialog, buildPrintDocument, buildCalcPrintDocument,
   bookPeriods, bookRange, scopeCss, moneyBookDocument, renderBooks, bookDialog,
   normalizeGoal, goalSaved, currentPeriodLeftover, payPeriodsUntil,
