@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Cashbox
+GenericName=Budget
+Comment=Bills, income and savings
+Exec=cashbox
+Icon=@APP@/icons/cashbox.png
+Terminal=false
+Categories=Office;Finance;
+Keywords=money;bills;budget;income;savings;cashbox;
+StartupNotify=true

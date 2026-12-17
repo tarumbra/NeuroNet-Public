@@ -419,6 +419,7 @@ SS.openSection = (key) => {
 SS.go = (next) => {
   if (!next || next === view) return;
   if (scribeHandedOver(next)) return;
+  if (moneyHandedOver(next)) return;
   view = next;
   selection.clear();
   SS.Store.setPrefs({view});
@@ -4534,6 +4535,25 @@ async function hideScribeOnce(prefs) {
   await SS.Store.setPrefs({hiddenSections: [...hiddenSections], scribeHiddenForNeuroScribe: true});
 }
 
+/* MONEY IS CASHBOX (17 Dec 2026, Manthie: "the cashbox application within the suite needs to be decommisioned ...
+   i am slowly replacing all apps in the neuronet main suite with standalone apps").
+
+   Cashbox (~/Work/Cashbox, its own repo) is the same app on its own. Where it is on this computer, Money is gone
+   from NeuroNet: not in the sidebar, not offered in Settings > Sections shown, and anything that would open one of
+   its pages (Find, the dashboard, a favourite, Multitask) opens Cashbox instead. Unlike Scribe this is not a
+   switch: it is checked at every start. Money's data stays where it was (a new Cashbox starts from it). */
+let moneyRetired = false;
+async function retireMoney() {
+  try { moneyRetired = !!(await SS.Store.call("cashbox_installed", [], "")).installed; } catch (e) { moneyRetired = false; }
+}
+function moneyHandedOver(next) {
+  if (!moneyRetired || sectionOf(next) !== "money") return false;
+  SS.Store.call("open_cashbox", [], "Opening Cashbox")
+    .then((r) => { if (r && r.error) toast(r.error, "error"); else toast("Money is Cashbox now: it's opening.", "good"); })
+    .catch(() => {});
+  return true;
+}
+
 /* A Scribe page asked for while Scribe is switched off: NeuroScribe opens on it. */
 const SCRIBE_PAGES = {"collab": "collab", "fleeting": "fleeting", "ebooks:library": "page ebooks",
                       "ebooks:bookmarks": "page ebook-marks", "cells": "page cells", "books": "page notebooks",
@@ -4555,6 +4575,7 @@ function sectionOn(key) {
      carried over from an older build could still name it, and the way back
      from a hidden Settings is to edit JSON by hand. */
   if (key === "settings" || String(key).startsWith("settings:")) return true;
+  if (moneyRetired && (key === "money" || String(key).startsWith("money:"))) return false;
   if (hiddenSections.has(key)) return false;
   /* a child of a hidden parent is hidden too, without needing its own
      entry — otherwise turning a group off and on again would lose
@@ -4803,7 +4824,7 @@ function renderSettings(main, which) {
     <p class="stamp" style="margin:0 0 12px">\u201cMore\u201d keeps a section in the sidebar
       but tucks it into a group at the foot that opens when you press it. You can also drag a
       section onto More in the sidebar (hold the right mouse button), and drag it back out.</p>
-    ${SECTIONS.filter((s) => s.key !== "settings").map((s) => `
+    ${SECTIONS.filter((s) => s.key !== "settings" && !(moneyRetired && s.key === "money")).map((s) => `
       <div class="sec-row ${sectionOn(s.key) ? "" : "is-off"}">
         <span class="sec-name">${esc(s.name)}</span>
         ${SECTION_META[s.key] && s.key !== "home" ? `<button class="chip chip-sm ${moreSections.has(s.key) ? "on" : ""}"
@@ -5034,6 +5055,7 @@ async function boot() {
   }
   await migrateTrainingNav(prefs);
   await hideScribeOnce(prefs);
+  await retireMoney();
   /* in the background: the app needn't wait for 700 files to be renamed */
   setTimeout(() => namePhotoFilesOnce(prefs).catch(() => {}), 4000);
   if (prefs && Array.isArray(prefs.moreSections)) moreSections = new Set(prefs.moreSections);

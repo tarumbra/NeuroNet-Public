@@ -63,7 +63,7 @@ BIN="$HOME/.local/bin"
 UNITS="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 STAMP="$(date +%Y%m%d-%H%M%S)"
-COMMANDS="neuronet-quick neuronet-call neuronet-music neuronet-menu neuronet-capture neuronet-snip neuronet-rotate neuronet-open neuropets neurocafe neuroarcana neurotrain neurotv neurostream neuroscribe claude-dock"
+COMMANDS="neuronet-quick neuronet-call neuronet-music neuronet-menu neuronet-capture neuronet-snip neuronet-rotate neuronet-open neuropets neurocafe neuroarcana neurotrain neurotv neurostream neuroscribe cashbox claude-dock"
 
 # keep the data folder already set unless told otherwise
 if [ -z "$DATA" ] && [ -f "$CONF" ]; then
@@ -162,6 +162,8 @@ rm -f "$APPS/NeuroTV.desktop"
 [ -f "$SYS/templates/NeuroStream.desktop.in" ] && place "$APPS/NeuroStream.desktop" 644 < <(render NeuroStream.desktop.in)
 # NeuroScribe, the notes in their own window (~/Work/NeuroScribe, 20 Nov 2026); NeuroNet Scribe where it isn't built
 [ -f "$SYS/templates/NeuroScribe.desktop.in" ] && place "$APPS/NeuroScribe.desktop" 644 < <(render NeuroScribe.desktop.in)
+# Cashbox, bills and savings in their own window (~/Work/Cashbox, 17 Dec 2026): was NeuroNet's Money
+[ -f "$SYS/templates/Cashbox.desktop.in" ] && place "$APPS/Cashbox.desktop" 644 < <(render Cashbox.desktop.in)
 # updates (Stage 6): installed everywhere, switched on only where there's an
 # update.json -- a computer from the ISO (neuronet-update --enable)
 place "$UNITS/neuronet-update.service" 644 < <(render neuronet-update.service.in)

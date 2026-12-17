@@ -337,6 +337,12 @@ if [ -z "${NEURONET_QUICK_CLASS:-}" ] && { [ "$action" = notes ] || { [ "$action
   exec "$(dirname "$(readlink -f "$0")")/neuroscribe"
 fi
 
+# Money is Cashbox (17 Dec 2026): where ~/Work/Cashbox is, Money's key, the bar and the menu open it instead
+if [ -z "${NEURONET_QUICK_CLASS:-}" ] && { [ "$action" = money ] || { [ "$action" = open ] && [ "${2:-}" = money ]; }; } \
+   && [ -f "${CASHBOX_DIR:-$HOME/Work/Cashbox}/cashbox.py" ]; then
+  exec "$(dirname "$(readlink -f "$0")")/cashbox" toggle
+fi
+
 if ! on_hyprland && [ -z "${NEURONET_QUICK_CLASS:-}" ]; then
   case "$action" in
     dock) exit 0 ;;                      # only Hyprland opens other apps inside the popup

@@ -1,0 +1,51 @@
+#!/bin/bash
+# cashbox: open Cashbox (17 Dec 2026), bills, income and savings in their own window. Super+Alt+C.
+#
+#     cashbox                         open it, or bring the open one here
+#     cashbox toggle                  the same, but if it's already on this workspace, tuck it away
+#     cashbox [toggle] --data DIR --title NAME
+#                                     another budget in its own window (this PC's Cashbox2)
+#
+# Cashbox lives in ~/Work/Cashbox (its own repo; neuronet-dev pull fetches and updates it). It was NeuroNet's Money
+# section; where it's on this computer that section is gone and everything that opened Money opens this.
+# Which folder the budget is in: --data, else ~/.config/cashbox/data-dir, else ~/.local/share/Cashbox.
+set -u
+DEV="${CASHBOX_DIR:-$HOME/Work/Cashbox}"
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/neuronet/cashbox.log"
+mkdir -p "$(dirname "$LOG")"
+
+toggle=no
+[ "${1:-}" = toggle ] && { toggle=yes; shift; }
+title=Cashbox
+args=("$@")
+for ((i = 0; i < ${#args[@]}; i++)); do
+  case "${args[$i]}" in
+    --title) title="${args[$((i + 1))]:-Cashbox}" ;;
+    --title=*) title="${args[$i]#--title=}" ;;
+  esac
+done
+
+if [ ! -f "$DEV/cashbox.py" ]; then
+  notify-send -a Cashbox "Cashbox isn't on this computer yet" "Run neuronet-dev pull to fetch it." 2>/dev/null
+  exit 1
+fi
+
+if command -v hyprctl >/dev/null 2>&1 && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+  j=$(hyprctl clients -j 2>/dev/null | jq -c --arg t "$title" '[.[] | select(.initialTitle == $t)][0] // empty')
+  if [ -n "$j" ]; then
+    win="address:$(jq -r .address <<<"$j")"; ws=$(jq -r .workspace.name <<<"$j")
+    target=$(hyprctl activeworkspace -j | jq -r .name)
+    special="special:$(tr 'A-Z ' 'a-z-' <<<"$title")"
+    if [ "$toggle" = yes ] && [ "$ws" = "$target" ]; then
+      hyprctl dispatch "hl.dsp.window.move({ window = \"$win\", workspace = \"$special\", follow = false })" >/dev/null 2>&1
+      exit 0
+    fi
+    [ "$ws" != "$target" ] && hyprctl dispatch "hl.dsp.window.move({ window = \"$win\", workspace = \"$target\" })" >/dev/null 2>&1
+    hyprctl dispatch "hl.dsp.focus({ window = \"$win\" })" >/dev/null 2>&1
+    exit 0
+  fi
+fi
+
+run=(python3 "$DEV/cashbox.py" "$@")
+if command -v uwsm-app >/dev/null 2>&1; then run=(uwsm-app -- "${run[@]}"); fi
+cd "$DEV" && exec setsid -f "${run[@]}" >>"$LOG" 2>&1

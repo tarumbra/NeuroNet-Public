@@ -8,6 +8,15 @@ the updater take the version from `VERSION`; a release is a git tag
 `starter-files-…` tag it names along with the release. Then `python3 tools/make_public.py` makes the public release: the same version without any of Cam's data (the starter), as one commit in its own repository (tools/public.json names it).
 NeuroTrain's starter library (since 1.0.193 the programs too, never athletes) is made the same way: `node ~/Work/NeuroTrain/tools/make_library.js`, then commit `library/starter.json` in NeuroTrain before `tools/push_apps.sh`.
 
+## 1.0.203 — Money is Cashbox now (17 December 2026)
+
+"the cashbox application within the suite needs to be decommisioned ... i am slowly replacing all apps in the neuronet main suite with standalone apps"
+
+- **Cashbox is its own app.** Bills, income, savings and everything from 1.0.202 (calendar date boxes, end dates, Completed) live in Cashbox, in its own window. **Super+Alt+C** opens it, and pressing it again tucks it away. It's in the app launcher too.
+- **Money is gone from NeuroNet** wherever Cashbox is installed: it's no longer in the sidebar or in Settings > Sections shown, and anything that used to open it (Find, the dashboard, favourites) opens Cashbox instead.
+- **Nothing is lost.** Money's data stays where it was, and a computer's first Cashbox starts from it.
+- `neuronet-dev pull` fetches Cashbox on each computer and keeps it up to date, like NeuroScribe.
+
 ## 1.0.202 — Money: pick bill dates from a calendar, and a Completed page (17 December 2026)
 
 "a box for start date and a seperate box for end date ... a little calander rather than typing the dates ... Once end date is reched the bill will automatically remove itself (however it will appear in a seperate complete menu until cleared from there"

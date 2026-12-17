@@ -226,6 +226,22 @@ class DesktopApi:
         except OSError as e:
             return {"error": str(e)}
 
+    # -- Cashbox (17 Dec 2026): Money is Cashbox now, its own app in ~/Work/Cashbox. Where it's there, NeuroNet's
+    # Money section is gone and every way into it opens Cashbox.
+    def cashbox_installed(self):
+        d = os.environ.get("CASHBOX_DIR") or os.path.join(os.path.expanduser("~"), "Work", "Cashbox")
+        return {"installed": os.path.isfile(os.path.join(d, "cashbox.py"))}
+
+    def open_cashbox(self):
+        if not self.cashbox_installed()["installed"]:
+            return {"error": "Cashbox isn't on this computer."}
+        try:
+            subprocess.Popen([os.path.join(os.path.dirname(quick_script()), "cashbox")], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return {"ok": True}
+        except OSError as e:
+            return {"error": str(e)}
+
     # separate vaults (2026-10-12): like Money's cash books
     def notes_list_vaults(self):
         return _notes.list_vaults()
