@@ -8,6 +8,10 @@ the updater take the version from `VERSION`; a release is a git tag
 `starter-files-…` tag it names along with the release. Then `python3 tools/make_public.py` makes the public release: the same version without any of Cam's data (the starter), as one commit in its own repository (tools/public.json names it).
 NeuroTrain's starter library (since 1.0.193 the programs too, never athletes) is made the same way: `node ~/Work/NeuroTrain/tools/make_library.js`, then commit `library/starter.json` in NeuroTrain before `tools/push_apps.sh`.
 
+## 1.0.205 — The Cashbox notice waits for the top bar (19 December 2026)
+
+- **The notice no longer gets lost during an update.** An update can restart the top bar, which also shows notifications, and on one computer that closed the Cashbox notice seconds after it appeared. Now the notice waits until the top bar has settled, then shows, and still stays until you close it.
+
 ## 1.0.204 — A notice that Money is Cashbox now (19 December 2026)
 
 "Ensure a notification pops up to advise the user of this change and don't let the notification close until they manually close it."
