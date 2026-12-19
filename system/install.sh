@@ -792,4 +792,6 @@ if [ -z "$NOSTART" ]; then
     warn "-- or run neuronet-doctor."
   fi
 fi
+# changes people need to hear about, once per computer (they stay up until closed)
+. "$SYS/notices.sh"
 bold "Done. Keys and quick access: $APP/QUICK-ACCESS.md"

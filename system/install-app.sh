@@ -449,6 +449,8 @@ mkdir -p "$STATE"
 jq -n --arg app "$APP" --arg desk "$DESK" --arg kind "$KIND" --arg when "$STAMP" \
   '{app: $app, desktop: $desk, hyprland: $kind, installed: $when}' > "$RECORD" 2>/dev/null \
   || printf '{"app": "%s", "desktop": "%s", "hyprland": "%s", "installed": "%s"}\n' "$APP" "$DESK" "$KIND" "$STAMP" > "$RECORD"
+# changes people need to hear about, once per computer (they stay up until closed)
+. "$SYS/notices.sh"
 bold "Done. Open NeuroNet from your launcher or with Super+Alt+O; NeuroPets with Super+Alt+G."
 say "Its data: $(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("data") or d["app"] + "/neuronet_data")' "${XDG_CONFIG_HOME:-$HOME/.config}/neuronet/paths.json" 2>/dev/null)"
 say "Bringing your data from another computer: copy its neuronet_data folder there, with NeuroNet closed."
